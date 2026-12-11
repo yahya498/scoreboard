@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Cup 2014 Broadcast Scoreboard Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --panel-bg: #13101c;
+      --card-bg: #1c1829;
+      --input-bg: #262136;
+      --accent: #e14d2a;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: #09080f;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 36px;
+      overflow-x: hidden;
+    }
+
+    body.chroma-bg {
+      background-color: #00b140;
+    }
+
+    /* OBS Browser Source Pure Transparent Overlay Mode (?mode=overlay) */
+    body.overlay-mode {
+      background: transparent !important;
+      background-color: transparent !important;
+      padding: 0 !important;
+      justify-content: flex-start;
+    }
+    body.overlay-mode .stage {
+      background: transparent !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 24px 16px !important;
+      max-width: 100% !important;
+    }
+    body.overlay-mode .studio-panel {
+      display: none !important;
+    }
+
+    /* ============================================================
+       STAGE & WORLD CUP 2014 SCOREBUG
+       ============================================================ */
+    .stage {
+      width: 100%;
+      max-width: 920px;
+      min-height: 210px;
+      background: #050508;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    body.chroma-bg .stage {
+      background: #00b140;
+      border-color: transparent;
+    }
+
+    .scorebug-scale {
+      transform-origin: center center;
+    }
+
+    @media (max-width: 780px) {
+      .scorebug-scale { transform: scale(0.76); }
+    }
+    @media (max-width: 580px) {
+      .scorebug-scale { transform: scale(0.48); }
+    }
+
+    .scorebug {
+      position: relative;
+      width: 740px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.55));
+      transition: opacity 0.3s ease;
+    }
+
+    /* Top Event Banner (e.g. HALFTIME) with smooth slide-up/down */
+    .event-banner-wrap {
+      overflow: hidden;
+      z-index: 15;
+      margin-bottom: -1px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .event-banner {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 22px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: none;
+      transform: translateY(0%);
+      opacity: 1;
+      max-height: 36px;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        max-height 0.38s ease,
+        padding 0.38s ease;
+    }
+
+    .event-banner.is-off {
+      transform: translateY(110%);
+      opacity: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+      pointer-events: none;
+    }
+
+    /* Intro & Outro Transitions */
+    .flag-wing.left,
+    .flag-wing.right,
+    .white-pill,
+    .score-shield-wrap,
+    .clock-row,
+    .event-banner {
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.4s ease;
+    }
+
+    .scorebug.is-hidden .score-shield-wrap {
+      transform: translateX(-50%) scale(0.55);
+      opacity: 0;
+    }
+    .scorebug.is-hidden .white-pill {
+      transform: scaleX(0.22);
+      opacity: 0;
+    }
+    .scorebug.is-hidden .flag-wing.left {
+      transform: translateX(130px);
+      opacity: 0;
+    }
+    .scorebug.is-hidden .flag-wing.right {
+      transform: translateX(-130px);
+      opacity: 0;
+    }
+    .scorebug.is-hidden .clock-row {
+      transform: translateY(-48px);
+      opacity: 0;
+    }
+    .scorebug.is-hidden .event-banner {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+
+    .scorebug.is-intro .score-shield-wrap { transition-delay: 0s; }
+    .scorebug.is-intro .white-pill        { transition-delay: 0.14s; }
+    .scorebug.is-intro .flag-wing.left,
+    .scorebug.is-intro .flag-wing.right   { transition-delay: 0.30s; }
+    .scorebug.is-intro .clock-row,
+    .scorebug.is-intro .event-banner      { transition-delay: 0.46s; }
+
+    .scorebug.is-outro .clock-row,
+    .scorebug.is-outro .event-banner      { transition-delay: 0s; }
+    .scorebug.is-outro .flag-wing.left,
+    .scorebug.is-outro .flag-wing.right   { transition-delay: 0.16s; }
+    .scorebug.is-outro .white-pill        { transition-delay: 0.32s; }
+    .scorebug.is-outro .score-shield-wrap { transition-delay: 0.44s; }
+
+    /* Top Main Bar */
+    .main-bar {
+      position: relative;
+      width: 740px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    /* Flag Capsules */
+    .flag-wing {
+      position: relative;
+      width: 168px;
+      height: 76px;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 1;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.45),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .flag-wing.left {
+      border-top-left-radius: 34px 44px;
+      border-bottom-left-radius: 34px 44px;
+      margin-right: -36px;
+    }
+
+    .flag-wing.right {
+      border-top-right-radius: 34px 44px;
+      border-bottom-right-radius: 34px 44px;
+      margin-left: -36px;
+    }
+
+    .flag-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .flag-gloss {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(255, 255, 255, 0.24) 24%,
+        rgba(255, 255, 255, 0.06) 52%,
+        rgba(0, 0, 0, 0.14) 78%,
+        rgba(0, 0, 0, 0.42) 100%
+      );
+    }
+
+    /* Center White Pill */
+    .white-pill {
+      position: relative;
+      width: 484px;
+      height: 76px;
+      border-radius: 38px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(
+        180deg,
+        #e2e6ec 0%,
+        #ffffff 22%,
+        #ffffff 55%,
+        #e5e9f0 80%,
+        #bfc7d2 100%
+      );
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.22),
+        0 4px 14px rgba(0, 0, 0, 0.35);
+      overflow: visible;
+    }
+
+    .team-code-wrap {
+      width: 158px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .team-code-wrap.left { padding-left: 10px; }
+    .team-code-wrap.right { padding-right: 10px; }
+
+    .team-code {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      letter-spacing: 1px;
+      color: #0e2650;
+      line-height: 1;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .card-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 23px;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transform-origin: center center;
+    }
+
+    .card-badge.red {
+      background: linear-gradient(160deg, #ef4444 0%, #b91c1c 100%);
+      border: 1.5px solid #fecaca;
+      color: #ffffff;
+    }
+
+    .card-badge.yellow {
+      background: linear-gradient(160deg, #fde047 0%, #eab308 100%);
+      border: 1.5px solid #fef9c3;
+      color: #111827;
+    }
+
+    .card-badge.is-on {
+      display: inline-flex;
+    }
+
+    .card-badge.pop {
+      animation: cardBadgeFlip 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardBadgeFlip {
+      0%   { transform: perspective(180px) rotateY(90deg) scale(0.4); opacity: 0; }
+      55%  { transform: perspective(180px) rotateY(-12deg) scale(1.22); opacity: 1; }
+      100% { transform: perspective(180px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    /* Center Blue Score Shield */
+    .score-shield-wrap {
+      position: absolute;
+      left: 50%;
+      top: -1px;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 80px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    .score-shield-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .score-text {
+      position: relative;
+      z-index: 2;
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 40px;
+      color: #ffffff;
+      letter-spacing: 1px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      text-shadow: 0 2px 4px rgba(0, 15, 45, 0.55);
+      margin-top: -1px;
+    }
+
+    /* ============================================================
+       SLIDE-IN GOAL BANNERS
+       ============================================================ */
+    .goal-mask-home {
+      position: absolute;
+      top: 0;
+      left: 256px;
+      width: 484px;
+      height: 82px;
+      overflow: hidden;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .goal-banner-home {
+      width: 100%;
+      height: 78px;
+      margin-top: 2px;
+      border-radius: 0 36px 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px 0 22px;
+      transform: translateX(-104%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.35), 0 6px 18px rgba(0,0,0,0.45);
+    }
+
+    .goal-banner-home.active {
+      transform: translateX(0%);
+    }
+
+    .goal-mask-away {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 484px;
+      height: 82px;
+      overflow: hidden;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .goal-banner-away {
+      width: 100%;
+      height: 78px;
+      margin-top: 2px;
+      border-radius: 36px 0 36px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px 0 18px;
+      transform: translateX(104%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.22), 0 6px 18px rgba(0,0,0,0.45);
+    }
+
+    .goal-banner-away.active {
+      transform: translateX(0%);
+    }
+
+    .goal-word {
+      font-family: 'Anton', 'Impact', 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: 50px;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .goal-letter {
+      display: inline-block;
+      transform-origin: center bottom;
+    }
+
+    .goal-letter.pop {
+      animation: letterPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes letterPop {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.32) translateY(-7px); }
+      70% { transform: scale(0.95) translateY(1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* ============================================================
+       SUBSTITUTION WIDE BAR
+       ============================================================ */
+    .sub-mask {
+      position: absolute;
+      top: 0;
+      left: 256px;
+      width: 484px;
+      height: 82px;
+      overflow: hidden;
+      z-index: 26;
+      pointer-events: none;
+    }
+    .sub-mask.side-home { left: 256px; }
+    .sub-mask.side-away { left: 0; }
+
+    .sub-bar {
+      width: 100%;
+      height: 78px;
+      margin-top: 2px;
+      border-radius: 0 36px 0 36px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 35%, #e2e8f0 100%);
+      box-shadow: inset 0 2px 2px rgba(255,255,255,0.95), 0 6px 18px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      gap: 14px;
+      transform: translateX(-104%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .sub-mask.side-away .sub-bar {
+      border-radius: 36px 0 36px 0;
+      transform: translateX(104%);
+    }
+    .sub-bar.active { transform: translateX(0%) !important; }
+
+    .sub-arrow-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .sub-arrow-wrap.is-out { background: rgba(220, 38, 38, 0.14); color: #dc2626; transform: rotate(0deg); }
+    .sub-arrow-wrap.is-in  { background: rgba(22, 163, 74, 0.16); color: #16a34a; transform: rotate(180deg) scale(1.08); }
+
+    .sub-status-tag {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .sub-status-tag.is-out { background: #fee2e2; color: #b91c1c; }
+    .sub-status-tag.is-in  { background: #dcfce7; color: #15803d; }
+
+    .sub-player-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 30px;
+      color: #0e2650;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .sub-player-name.swapping { opacity: 0; transform: translateY(6px); }
+
+    /* ============================================================
+       YELLOW / RED CARD & VAR OVERLAYS
+       ============================================================ */
+    .card-mask {
+      position: absolute;
+      top: 0;
+      left: 256px;
+      width: 484px;
+      height: 82px;
+      overflow: hidden;
+      z-index: 27;
+      pointer-events: none;
+    }
+    .card-mask.side-home { left: 256px; }
+    .card-mask.side-away { left: 0; }
+
+    .card-bar {
+      width: 100%;
+      height: 78px;
+      margin-top: 2px;
+      border-radius: 0 36px 0 36px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 60%, #020617 100%);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+      transform: translateX(-104%);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-mask.side-away .card-bar { border-radius: 36px 0 36px 0; transform: translateX(104%); }
+    .card-bar.active { transform: translateX(0%) !important; }
+
+    .card-rect {
+      width: 28px;
+      height: 40px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      transform: perspective(200px) rotateY(90deg) scale(0.7);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+    }
+    .card-bar.active .card-rect { transform: perspective(200px) rotateY(0deg) scale(1); }
+    .card-rect.yellow { background: linear-gradient(160deg, #fde047 0%, #eab308 100%); border: 1px solid #fef08a; }
+    .card-rect.red { background: linear-gradient(160deg, #f87171 0%, #dc2626 100%); border: 1px solid #fecaca; }
+
+    .card-info { display: flex; flex-direction: column; min-width: 0; }
+    .card-type-label { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 1.4px; }
+    .card-type-label.yellow { color: #fde047; }
+    .card-type-label.red { color: #f87171; }
+    .card-player-name { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 28px; color: #ffffff; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .var-mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 740px;
+      height: 82px;
+      overflow: hidden;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .var-bar {
+      width: 100%;
+      height: 78px;
+      margin-top: 2px;
+      border-radius: 38px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 55%, #090d16 100%);
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      transform: translateY(-96px);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .var-bar.active { transform: translateY(0); opacity: 1; }
+    .var-badge { display: flex; align-items: center; gap: 10px; }
+    .var-screen-icon {
+      width: 44px; height: 32px; border: 2.5px solid #38bdf8; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 13px; color: #ffffff;
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .var-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 1.6px; color: #38bdf8; }
+    .var-decision-text { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 30px; color: #ffffff; }
+    .var-decision-text.dec-good { color: #4ade80; }
+    .var-decision-text.dec-bad { color: #f87171; }
+    .var-decision-text.dec-check { color: #fde047; font-variant-numeric: tabular-nums; }
+
+    /* ============================================================
+       BOTTOM CLOCK, STOPPAGE & AGGREGATE BAR
+       ============================================================ */
+    .clock-row {
+      position: relative;
+      height: 46px;
+      margin-top: -7px;
+      z-index: 3;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .clock-row.is-off {
+      display: none;
+    }
+
+    .clock-main {
+      position: relative;
+      width: 304px;
+      height: 46px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 24px 2px 54px;
+      color: #ffffff;
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    .clock-trapezoid-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .clock-stoppage-mask {
+      position: relative;
+      width: 0;
+      height: 52px;
+      margin-left: 0;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .clock-stoppage-mask.is-on {
+      width: 108px;
+      margin-left: -24px;
+      opacity: 1;
+    }
+
+    .clock-stoppage {
+      position: relative;
+      width: 108px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px 2px 20px;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+
+    .agg-pill {
+      margin-top: 6px;
+      margin-left: 8px;
+      background: #f8fafc;
+      color: #0e2650;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      transform: translateX(0) scale(1);
+      opacity: 1;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        max-width 0.4s ease,
+        padding 0.4s ease,
+        margin-left 0.4s ease;
+    }
+
+    .agg-pill.is-off {
+      transform: translateX(-18px) scale(0.75);
+      opacity: 0;
+      max-width: 0;
+      padding-left: 0;
+      padding-right: 0;
+      margin-left: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       5-TAB STUDIO CONTROL PANEL
+       ============================================================ */
+    .studio-panel {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .tab-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: #e2e8f0; }
+    .tab-btn.is-active { color: #ffffff; border-bottom-color: var(--accent); }
+
+    .tab-body { padding: 20px; }
+    .tab-pane { display: none; }
+    .tab-pane.is-active { display: block; }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #332c47;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+      border: none;
+      padding: 0;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+    .toggle-switch.is-on { background: var(--accent); }
+    .toggle-switch.is-on::after { transform: translateX(20px); }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #272238;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 700;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .stepper-btn:hover { background: #38314f; }
+
+    .stepper-val {
+      width: 64px;
+      height: 36px;
+      background: var(--input-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .studio-input, .studio-select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #f8fafc;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .studio-input:focus, .studio-select:focus { border-color: var(--accent); }
+
+    .period-pill {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: #241f35;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+    .period-pill.is-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- WORLD CUP 2014 BROADCAST SCOREBOARD STAGE -->
+  <main class="stage">
+    <div class="scorebug-scale">
+      <div id="scorebugEl" class="scorebug" role="region" aria-label="World Cup 2014 Scoreboard">
+        <!-- Optional Top Event Banner (HALFTIME) -->
+        <div class="event-banner-wrap">
+          <div id="eventBanner" class="event-banner is-off">HALFTIME</div>
+        </div>
+
+        <!-- Top Main Bar -->
+        <div class="main-bar">
+          <!-- Left Flag -->
+          <div class="flag-wing left" id="homeFlagWrap"></div>
+
+          <!-- Center White Pill -->
+          <div class="white-pill">
+            <div class="team-code-wrap left">
+              <span id="homeRedBadge" class="card-badge red">0</span>
+              <span id="homeYellowBadge" class="card-badge yellow">0</span>
+              <span class="team-code" id="homeCodeEl">GER</span>
+            </div>
+            <div class="team-code-wrap right">
+              <span class="team-code" id="awayCodeEl">MAR</span>
+              <span id="awayYellowBadge" class="card-badge yellow">0</span>
+              <span id="awayRedBadge" class="card-badge red">0</span>
+            </div>
+
+            <!-- Center Blue Score Shield -->
+            <div class="score-shield-wrap">
+              <svg class="score-shield-svg" viewBox="0 0 210 80" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="blueShieldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#298be8" />
+                    <stop offset="28%" stop-color="#1976d2" />
+                    <stop offset="72%" stop-color="#0e52a5" />
+                    <stop offset="100%" stop-color="#093879" />
+                  </linearGradient>
+                  <linearGradient id="blueRimGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#80c2ff" stop-opacity="0.85" />
+                    <stop offset="100%" stop-color="#5ca4e8" stop-opacity="0.65" />
+                  </linearGradient>
+                </defs>
+                <path d="M 3,2 C 18,2 28,22 33,44 C 38,65 48,76 68,76 L 142,76 C 162,76 172,65 177,44 C 182,22 192,2 207,2 Z"
+                      fill="url(#blueShieldGrad)"
+                      stroke="url(#blueRimGrad)"
+                      stroke-width="2" />
+                <path d="M 12,4 L 198,4 C 190,12 184,22 180,32 L 30,32 C 26,22 20,12 12,4 Z"
+                      fill="rgba(255,255,255,0.14)" />
+              </svg>
+              <div class="score-text">
+                <span id="homeScoreEl">0</span>
+                <span>-</span>
+                <span id="awayScoreEl">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Flag -->
+          <div class="flag-wing right" id="awayFlagWrap"></div>
+
+          <!-- Goal Slide-In Overlays -->
+          <div class="goal-mask-home">
+            <div id="goalBannerHome" class="goal-banner-home">
+              <span class="goal-word"></span>
+            </div>
+          </div>
+
+          <div class="goal-mask-away">
+            <div id="goalBannerAway" class="goal-banner-away">
+              <span class="goal-word"></span>
+            </div>
+          </div>
+
+          <!-- Substitution Wide Bar -->
+          <div id="subMask" class="sub-mask side-home">
+            <div id="subBar" class="sub-bar" role="status" aria-live="polite">
+              <div id="subArrowWrap" class="sub-arrow-wrap is-out" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+              </div>
+              <span id="subStatusTag" class="sub-status-tag is-out">OUT</span>
+              <span id="subPlayerName" class="sub-player-name">FRED</span>
+            </div>
+          </div>
+
+          <!-- Card Slide-In Overlay -->
+          <div id="cardMask" class="card-mask side-home">
+            <div id="cardBar" class="card-bar" role="status" aria-live="polite">
+              <div id="cardRect" class="card-rect yellow"></div>
+              <div class="card-info">
+                <span id="cardTypeLabel" class="card-type-label yellow">YELLOW CARD</span>
+                <span id="cardPlayerName" class="card-player-name">DANTE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- VAR Decision Overlay -->
+          <div class="var-mask">
+            <div id="varBar" class="var-bar" role="status" aria-live="polite">
+              <div class="var-badge">
+                <div class="var-screen-icon">VAR</div>
+                <span id="varSubLabel" class="var-title">VIDEO ASSISTANT REFEREE</span>
+              </div>
+              <span id="varDecisionText" class="var-decision-text dec-check">CHECKING...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Clock, Stoppage & Aggregate Bar -->
+        <div id="clockRow" class="clock-row">
+          <div class="clock-main">
+            <svg class="clock-trapezoid-svg" viewBox="0 0 304 46" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="greenMainGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#355e28" />
+                  <stop offset="28%" stop-color="#5d9449" />
+                  <stop offset="75%" stop-color="#538840" />
+                  <stop offset="100%" stop-color="#457534" />
+                </linearGradient>
+              </defs>
+              <path d="M 0,0 L 304,0 L 291,31 C 287,40 280,45 270,45 L 34,45 C 24,45 17,40 13,31 Z" fill="url(#greenMainGrad)" />
+            </svg>
+            <span id="matchClockEl" style="font-variant-numeric:tabular-nums;">45:00</span>
+            <span id="extraClockEl" style="font-variant-numeric:tabular-nums;"></span>
+          </div>
+
+          <div id="stoppageMask" class="clock-stoppage-mask">
+            <div class="clock-stoppage">
+              <svg class="clock-trapezoid-svg" viewBox="0 0 108 46" preserveAspectRatio="none" aria-hidden="true">
+                <linearGradient id="greenTabGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e3517" />
+                  <stop offset="30%" stop-color="#37592c" />
+                  <stop offset="100%" stop-color="#294520" />
+                </linearGradient>
+                <path d="M 0,0 L 108,0 L 95,31 C 91,40 84,45 74,45 L 0,45 Z" fill="url(#greenTabGrad)" />
+              </svg>
+              <span id="addedTimeText">+3'</span>
+            </div>
+          </div>
+
+          <div id="aggPill" class="agg-pill is-off">(3-2)</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 5-TAB STUDIO CONTROL PANEL -->
+  <section class="studio-panel" aria-label="Broadcast Control Room">
+    <nav class="tab-nav" role="tablist">
+      <button class="tab-btn is-active" data-tab="score" type="button">Score</button>
+      <button class="tab-btn" data-tab="time" type="button">Match Time</button>
+      <button class="tab-btn" data-tab="events" type="button">Sub &amp; Events</button>
+      <button class="tab-btn" data-tab="setup" type="button">Setup</button>
+      <button class="tab-btn" data-tab="customize" type="button">Customize</button>
+      <button class="tab-btn" data-tab="live" type="button">OBS &amp; Live</button>
+    </nav>
+
+    <div class="tab-body">
+      <!-- TAB 1: SCORE -->
+      <div id="tab-score" class="tab-pane is-active space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-[#1c1829] px-4 py-3 rounded-xl border border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-semibold text-slate-200">Overlay Visible (Intro / Outro)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="btnChromaToggle" class="px-3 py-1.5 rounded-lg bg-[#2b2540] hover:bg-[#383152] text-xs font-bold text-slate-200 transition" type="button">OBS Chroma</button>
+            <button id="toggleOverlayBtn" class="toggle-switch is-on" type="button" aria-label="Toggle Overlay Visible"></button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Goals</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between bg-[#1c1829] px-4 py-3 rounded-xl border border-white/5">
+              <span id="lblHomeGoals" class="font-bold text-sm text-white">GER</span>
+              <div class="flex items-center gap-2">
+                <button id="homeGoalMinus" class="stepper-btn" type="button">-</button>
+                <input id="homeGoalInput" class="stepper-val" type="number" min="0" value="0" />
+                <button id="homeGoalPlus" class="stepper-btn" type="button">+</button>
+                <button id="triggerHomeGoalBtn" class="px-2.5 py-1.5 rounded-lg bg-[#e14d2a] hover:brightness-110 text-white text-xs font-bold transition" type="button">GOAL!</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#1c1829] px-4 py-3 rounded-xl border border-white/5">
+              <span id="lblAwayGoals" class="font-bold text-sm text-white">MAR</span>
+              <div class="flex items-center gap-2">
+                <button id="awayGoalMinus" class="stepper-btn" type="button">-</button>
+                <input id="awayGoalInput" class="stepper-val" type="number" min="0" value="0" />
+                <button id="awayGoalPlus" class="stepper-btn" type="button">+</button>
+                <button id="triggerAwayGoalBtn" class="px-2.5 py-1.5 rounded-lg bg-[#e14d2a] hover:brightness-110 text-white text-xs font-bold transition" type="button">GOAL!</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Red Cards</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between bg-[#1c1829] px-4 py-3 rounded-xl border border-white/5">
+              <span id="lblHomeRed" class="font-bold text-sm text-white">GER</span>
+              <div class="flex items-center gap-2">
+                <button id="homeRedMinus" class="stepper-btn" type="button">-</button>
+                <input id="homeRedInput" class="stepper-val" type="number" min="0" value="0" />
+                <button id="homeRedPlus" class="stepper-btn" type="button">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#1c1829] px-4 py-3 rounded-xl border border-white/5">
+              <span id="lblAwayRed" class="font-bold text-sm text-white">MAR</span>
+              <div class="flex items-center gap-2">
+                <button id="awayRedMinus" class="stepper-btn" type="button">-</button>
+                <input id="awayRedInput" class="stepper-val" type="number" min="0" value="0" />
+                <button id="awayRedPlus" class="stepper-btn" type="button">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Yellow Cards</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between bg-[#1c1829] px-4 py-3 rounded-xl border border-white/5">
+              <span id="lblHomeYellow" class="font-bold text-sm text-white">GER</span>
+              <div class="flex items-center gap-2">
+                <button id="homeYellowMinus" class="stepper-btn" type="button">-</button>
+                <input id="homeYellowInput" class="stepper-val" type="number" min="0" value="0" />
+                <button id="homeYellowPlus" class="stepper-btn" type="button">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#1c1829] px-4 py-3 rounded-xl border border-white/5">
+              <span id="lblAwayYellow" class="font-bold text-sm text-white">MAR</span>
+              <div class="flex items-center gap-2">
+                <button id="awayYellowMinus" class="stepper-btn" type="button">-</button>
+                <input id="awayYellowInput" class="stepper-val" type="number" min="0" value="0" />
+                <button id="awayYellowPlus" class="stepper-btn" type="button">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MATCH TIME -->
+      <div id="tab-time" class="tab-pane space-y-5">
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Clock</div>
+          <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="flex items-center gap-2">
+                <button id="minMinusBtn" class="stepper-btn" type="button">-</button>
+                <input id="minInput" class="stepper-val" type="number" min="0" max="150" value="45" />
+                <span class="text-xs font-semibold text-slate-400">min</span>
+                <button id="minPlusBtn" class="stepper-btn" type="button">+</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="secMinusBtn" class="stepper-btn" type="button">-</button>
+                <input id="secInput" class="stepper-val" type="number" min="0" max="59" value="0" />
+                <span class="text-xs font-semibold text-slate-400">sec</span>
+                <button id="secPlusBtn" class="stepper-btn" type="button">+</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button id="playClockBtn" class="px-4 py-2 rounded-lg bg-[#e14d2a] hover:brightness-110 text-white text-xs font-bold transition" type="button">▶ Play</button>
+              <button id="resetClockBtn" class="px-4 py-2 rounded-lg bg-[#2b2540] hover:bg-[#383152] text-slate-200 text-xs font-bold transition" type="button">↺ Reset 00:00</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Period</div>
+          <div class="flex flex-wrap gap-2">
+            <button class="period-pill" data-period="1st Half" type="button">1st Half</button>
+            <button class="period-pill is-active" data-period="2nd Half" type="button">2nd Half</button>
+            <button class="period-pill" data-period="1st Extra" type="button">1st Extra</button>
+            <button class="period-pill" data-period="2nd Extra" type="button">2nd Extra</button>
+          </div>
+        </div>
+
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-slate-200">Stoppage Time</span>
+            <button id="toggleStoppageBtn" class="toggle-switch" type="button" aria-label="Toggle Stoppage Time"></button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400">Stoppage Minutes (+M)</span>
+            <input id="stoppageMinInput" class="stepper-val" type="number" min="1" max="15" value="3" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SUB & EVENTS -->
+      <div id="tab-events" class="tab-pane space-y-4">
+        <!-- Substitutions -->
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Substitution</span>
+            <button id="btnTriggerSub" class="px-3 py-1.5 rounded-lg bg-[#e14d2a] hover:brightness-110 text-white text-xs font-bold transition" type="button">▶ Trigger Sub</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Team</label>
+              <select id="selectSubTeam" class="studio-select">
+                <option value="home">GER (Left)</option>
+                <option value="away">MAR (Right)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Player Out</label>
+              <input id="inputPlayerOut" class="studio-input" type="text" value="MULLER" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Player In</label>
+              <input id="inputPlayerIn" class="studio-input" type="text" value="HAVERTZ" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Yellow / Red Cards -->
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Cards</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Team</label>
+              <select id="selectCardTeam" class="studio-select">
+                <option value="home">GER (Left)</option>
+                <option value="away">MAR (Right)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Player</label>
+              <input id="inputCardPlayer" class="studio-input" type="text" value="HAKIMI" />
+            </div>
+            <div class="flex gap-2">
+              <button id="btnYellowCard" class="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition" type="button">🟨 Yellow</button>
+              <button id="btnRedCard" class="flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition" type="button">🟥 Red</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VAR Decision -->
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">VAR Decision</span>
+            <button id="btnTriggerVar" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition" type="button">▶ Trigger VAR</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Decision</label>
+              <select id="selectVarDecision" class="studio-select">
+                <option value="PENALTY">PENALTY</option>
+                <option value="NO PENALTY">NO PENALTY</option>
+                <option value="GOAL AWARDED">GOAL AWARDED</option>
+                <option value="NO GOAL - OFFSIDE">NO GOAL (OFFSIDE)</option>
+                <option value="RED CARD">RED CARD</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Check Seconds</label>
+              <input id="inputVarSec" class="studio-input" type="number" min="0" max="60" value="4" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SETUP -->
+      <div id="tab-setup" class="tab-pane space-y-4">
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nations</span>
+            <button id="btnSwapNations" class="px-3 py-1.5 rounded-lg bg-[#2b2540] hover:bg-[#383152] text-xs font-bold text-slate-200 transition" type="button">⇄ Swap Sides</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Home Nation</label>
+              <select id="selectHome" class="studio-select"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Away Nation</label>
+              <select id="selectAway" class="studio-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Clock Settings</div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Match Time Display</label>
+            <select id="timeDisplayModeSelect" class="studio-select">
+              <option value="Clock">Clock</option>
+              <option value="Period Names">Period Names</option>
+              <option value="Hidden">Hidden</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CUSTOMIZE -->
+      <div id="tab-customize" class="tab-pane space-y-4">
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Extra Banner Settings</div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-slate-200">Event Banner</span>
+            <button id="toggleEventBannerBtn" class="toggle-switch" type="button" aria-label="Toggle Event Banner"></button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Event Info Text</label>
+            <input id="eventInfoInput" class="studio-input" type="text" value="HALFTIME" />
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-sm font-semibold text-slate-200">Aggregate Score</span>
+            <button id="toggleAggBtn" class="toggle-switch" type="button" aria-label="Toggle Aggregate Score"></button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Aggregate Text</label>
+            <input id="aggTextInput" class="studio-input" type="text" value="(3-2)" />
+          </div>
+        </div>
+      </div>
+      <!-- TAB 6: OBS & LIVE SYNC -->
+      <div id="tab-live" class="tab-pane space-y-4">
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">OBS / vMix Browser Source</div>
+              <div class="text-xs text-slate-400 mt-0.5">Transparent background mode for OBS Studio, vMix, or Streamlabs.</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnPreviewOverlay" class="px-3 py-1.5 rounded-lg bg-[#2b2540] hover:bg-[#383152] text-xs font-bold text-slate-200 transition" type="button">Preview Overlay</button>
+              <button id="btnDownloadHtml" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition" type="button">⬇ Download HTML</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="overlayUrlInput" class="studio-input font-mono text-xs" type="text" readonly />
+            <button id="btnCopyOverlayUrl" class="px-3 py-2 rounded-lg bg-[#e14d2a] hover:brightness-110 text-white text-xs font-bold whitespace-nowrap transition" type="button">Copy Link</button>
+          </div>
+          <div id="copyFeedback" class="text-xs text-emerald-400 hidden">Copied to clipboard!</div>
+        </div>
+
+        <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Remote Phone Sync (Firebase Realtime DB)</div>
+              <div class="text-xs text-slate-400 mt-0.5">Same-PC tabs sync automatically. Add a free Firebase RTDB URL to control from your phone.</div>
+            </div>
+            <span id="syncStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200">Local Sync Active</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Firebase Database URL</label>
+              <input id="fbUrlInput" class="studio-input font-mono text-xs" type="text" placeholder="https://your-app-default-rtdb.firebaseio.com" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Room ID</label>
+              <input id="fbRoomInput" class="studio-input font-mono text-xs" type="text" value="match-1" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnConnectFb" class="px-4 py-2 rounded-lg bg-[#e14d2a] hover:brightness-110 text-white text-xs font-bold transition" type="button">Connect &amp; Sync</button>
+            <button id="btnDisconnectFb" class="px-4 py-2 rounded-lg bg-[#2b2540] hover:bg-[#383152] text-slate-200 text-xs font-bold transition" type="button">Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const NATIONS = [
+      ['GER','Germany','🇩🇪','h3',['#111111','#dd0000','#ffce00'],'#141414',['#e11d1d','#ffce00','#ffce00']],
+      ['MAR','Morocco','🇲🇦','custom_mar',['#c1272d','#006233'],'#c1272d',['#006233','#ffffff','#006233']],
+      ['BRA','Brazil','🇧🇷','custom_bra',['#009c3b','#ffdf00','#002776'],'#007a30',['#ffdf00','#ffffff','#002776']],
+      ['ARG','Argentina','🇦🇷','custom_arg',['#74acdf','#ffffff','#f6b40e'],'#3b82c4',['#f6b40e','#ffffff','#74acdf']],
+      ['FRA','France','🇫🇷','v3',['#002395','#ffffff','#ed2939'],'#002395',['#ffffff','#ffffff','#ed2939']],
+      ['ESP','Spain','🇪🇸','custom_esp',['#aa151b','#f1bf00','#aa151b'],'#aa151b',['#f1bf00','#ffffff','#f1bf00']],
+      ['POR','Portugal','🇵🇹','custom_por',['#006600','#ff0000','#ffff00'],'#991b1b',['#ffff00','#ffffff','#006600']],
+      ['ENG','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','cross',['#ffffff','#ce1124'],'#ce1124',['#ffffff','#ffffff','#ffffff']],
+      ['ITA','Italy','🇮🇹','v3',['#009246','#ffffff','#ce2b37'],'#009246',['#ffffff','#ce2b37','#ffffff']],
+      ['NED','Netherlands','🇳🇱','h3',['#ae1c28','#ffffff','#21468b'],'#f97316',['#ffffff','#21468b','#ffffff']],
+      ['BEL','Belgium','🇧🇪','v3',['#111111','#fdda24','#ef3340'],'#141414',['#ef3340','#fdda24','#fdda24']],
+      ['CRO','Croatia','🇭🇷','h3',['#ff0000','#ffffff','#171796'],'#171796',['#ff0000','#ffffff','#ffffff']],
+      ['JPN','Japan','🇯🇵','circle',['#ffffff','#bc002d'],'#111827',['#bc002d','#ffffff','#bc002d']],
+      ['USA','United States','🇺🇸','custom_usa',['#b22234','#ffffff','#3c3b6e'],'#3c3b6e',['#ffffff','#b22234','#ffffff']],
+      ['EGY','Egypt','🇪🇬','h3',['#ce1126','#ffffff','#000000'],'#141414',['#ce1126','#ffffff','#c09300']],
+      ['ALG','Algeria','🇩🇿','v2',['#006233','#ffffff'],'#006233',['#ffffff','#d21034','#ffffff']],
+      ['TUN','Tunisia','🇹🇳','circle',['#e70013','#ffffff'],'#e70013',['#ffffff','#ffffff','#ffffff']],
+      ['SEN','Senegal','🇸🇳','v3',['#00853f','#fdef42','#e31b23'],'#00853f',['#fdef42','#ffffff','#e31b23']]
+    ];
+
+    const NATION_MAP = Object.fromEntries(NATIONS.map(n => [n[0], {
+      code: n[0], name: n[1], emoji: n[2], layout: n[3], colors: n[4], bannerBg: n[5], textColors: n[6]
+    }]));
+
+    function renderFlagSvg(nation) {
+      const c = nation.colors;
+      switch (nation.layout) {
+        case 'custom_bra':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#009c3b"/><polygon points="84,12 140,38 84,64 28,38" fill="#ffdf00"/><circle cx="84" cy="38" r="16.5" fill="#002776"/><path d="M 67.5,35.5 Q 84,31 100.5,40.5 L 100,43.2 Q 84,34 67.8,38.2 Z" fill="#ffffff"/></svg>`;
+        case 'custom_mar':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#c1272d"/><polygon points="84,21 88.2,33.8 101.6,33.8 90.8,41.6 94.9,54.4 84,46.6 73.1,54.4 77.2,41.6 66.4,33.8 79.8,33.8" fill="none" stroke="#006233" stroke-width="3.2" stroke-linejoin="round"/></svg>`;
+        case 'custom_arg':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="25.4" y="0" fill="#74acdf"/><rect width="168" height="25.4" y="25.3" fill="#ffffff"/><rect width="168" height="25.4" y="50.6" fill="#74acdf"/><circle cx="84" cy="38" r="9" fill="#f6b40e"/></svg>`;
+        case 'custom_esp':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="19" y="0" fill="#aa151b"/><rect width="168" height="38" y="19" fill="#f1bf00"/><rect width="168" height="19" y="57" fill="#aa151b"/></svg>`;
+        case 'custom_por':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="67" height="76" x="0" fill="#006600"/><rect width="101" height="76" x="67" fill="#ff0000"/><circle cx="67" cy="38" r="14" fill="#ffff00"/></svg>`;
+        case 'custom_usa':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#ffffff"/><rect width="168" height="11" y="0" fill="#b22234"/><rect width="168" height="11" y="22" fill="#b22234"/><rect width="168" height="11" y="44" fill="#b22234"/><rect width="168" height="11" y="65" fill="#b22234"/><rect width="74" height="44" fill="#3c3b6e"/></svg>`;
+        case 'h3':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="25.5" y="0" fill="${c[0]}"/><rect width="168" height="25.5" y="25.3" fill="${c[1]}"/><rect width="168" height="25.5" y="50.5" fill="${c[2]}"/></svg>`;
+        case 'v3':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="56" height="76" x="0" fill="${c[0]}"/><rect width="56" height="76" x="56" fill="${c[1]}"/><rect width="56" height="76" x="112" fill="${c[2]}"/></svg>`;
+        case 'v2':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="84" height="76" x="0" fill="${c[0]}"/><rect width="84" height="76" x="84" fill="${c[1]}"/></svg>`;
+        case 'cross':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="${c[0]}"/><rect width="168" height="16" y="30" fill="${c[1]}"/><rect width="16" height="76" x="54" fill="${c[1]}"/></svg>`;
+        case 'circle':
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="${c[0]}"/><circle cx="84" cy="38" r="18" fill="${c[1]}"/></svg>`;
+        default:
+          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#334155"/></svg>`;
+      }
+    }
+
+    const state = {
+      overlayVisible: true,
+      homeCode: 'GER',
+      awayCode: 'MAR',
+      homeGoals: 0,
+      awayGoals: 0,
+      homeRed: 0,
+      awayRed: 0,
+      homeYellow: 0,
+      awayYellow: 0,
+      minutes: 45,
+      seconds: 0,
+      clockRunning: false,
+      period: '2nd Half',
+      timeDisplayMode: 'Clock',
+      stoppageActive: false,
+      stoppageMinutes: 3,
+      eventBannerActive: false,
+      eventInfoText: 'HALFTIME',
+      aggActive: false,
+      aggText: '(3-2)'
+    };
+
+    let clockTimer = null;
+    let goalTimeout = null;
+    let popInterval = null;
+    let subTimers = [];
+    let cardTimeout = null;
+    let varTimer = null;
+    let introOutroTimer = null;
+
+    const selectHome = document.getElementById('selectHome');
+    const selectAway = document.getElementById('selectAway');
+    NATIONS.forEach(([code, name, emoji]) => {
+      const o1 = document.createElement('option');
+      o1.value = code;
+      o1.textContent = `${emoji} ${code} — ${name}`;
+      selectHome.appendChild(o1);
+
+      const o2 = document.createElement('option');
+      o2.value = code;
+      o2.textContent = `${emoji} ${code} — ${name}`;
+      selectAway.appendChild(o2);
+    });
+
+    function pad2(n) {
+      return String(Math.max(0, n)).padStart(2, '0');
+    }
+
+    function buildGoalLetters(bannerEl, segments) {
+      const word = bannerEl.querySelector('.goal-word');
+      word.innerHTML = '';
+      segments.forEach(([text, color]) => {
+        text.split('').forEach((ch) => {
+          const span = document.createElement('span');
+          span.className = 'goal-letter';
+          span.style.color = color;
+          span.textContent = ch;
+          word.appendChild(span);
+        });
+      });
+    }
+
+    function render() {
+      const home = NATION_MAP[state.homeCode];
+      const away = NATION_MAP[state.awayCode];
+
+      document.getElementById('homeCodeEl').textContent = home.code;
+      document.getElementById('awayCodeEl').textContent = away.code;
+      document.getElementById('homeFlagWrap').innerHTML = renderFlagSvg(home) + '<div class="flag-gloss"></div>';
+      document.getElementById('awayFlagWrap').innerHTML = renderFlagSvg(away) + '<div class="flag-gloss"></div>';
+
+      selectHome.value = state.homeCode;
+      selectAway.value = state.awayCode;
+
+      document.getElementById('lblHomeGoals').textContent = home.code;
+      document.getElementById('lblAwayGoals').textContent = away.code;
+      document.getElementById('lblHomeRed').textContent = home.code;
+      document.getElementById('lblAwayRed').textContent = away.code;
+      document.getElementById('lblHomeYellow').textContent = home.code;
+      document.getElementById('lblAwayYellow').textContent = away.code;
+
+      const subHomeOpt = document.querySelector('#selectSubTeam option[value="home"]');
+      const subAwayOpt = document.querySelector('#selectSubTeam option[value="away"]');
+      if (subHomeOpt) subHomeOpt.textContent = `${home.code} (Left)`;
+      if (subAwayOpt) subAwayOpt.textContent = `${away.code} (Right)`;
+      const cardHomeOpt = document.querySelector('#selectCardTeam option[value="home"]');
+      const cardAwayOpt = document.querySelector('#selectCardTeam option[value="away"]');
+      if (cardHomeOpt) cardHomeOpt.textContent = `${home.code} (Left)`;
+      if (cardAwayOpt) cardAwayOpt.textContent = `${away.code} (Right)`;
+
+      // Goal Banners colors
+      const bannerHome = document.getElementById('goalBannerHome');
+      bannerHome.style.background = `linear-gradient(180deg, ${home.bannerBg} 0%, ${home.bannerBg}dd 55%, #000000cc 100%)`;
+      buildGoalLetters(bannerHome, [
+        ['GO', home.textColors[0]],
+        ['OOOOOOOOOOOO', home.textColors[1]],
+        ['OAL', home.textColors[2]]
+      ]);
+
+      const bannerAway = document.getElementById('goalBannerAway');
+      bannerAway.style.background = `linear-gradient(180deg, ${away.bannerBg} 0%, ${away.bannerBg}dd 55%, #000000dd 100%)`;
+      buildGoalLetters(bannerAway, [
+        ['GOOOOOOO', away.textColors[0]],
+        ['OOOOOOOOOAL', away.textColors[1]]
+      ]);
+
+      // Scores & Red Cards
+      document.getElementById('homeScoreEl').textContent = state.homeGoals;
+      document.getElementById('awayScoreEl').textContent = state.awayGoals;
+      document.getElementById('homeGoalInput').value = state.homeGoals;
+      document.getElementById('awayGoalInput').value = state.awayGoals;
+
+      const hr = document.getElementById('homeRedBadge');
+      const ar = document.getElementById('awayRedBadge');
+      hr.textContent = state.homeRed;
+      ar.textContent = state.awayRed;
+      hr.classList.toggle('is-on', state.homeRed > 0);
+      ar.classList.toggle('is-on', state.awayRed > 0);
+      document.getElementById('homeRedInput').value = state.homeRed;
+      document.getElementById('awayRedInput').value = state.awayRed;
+
+      const hy = document.getElementById('homeYellowBadge');
+      const ay = document.getElementById('awayYellowBadge');
+      hy.textContent = state.homeYellow;
+      ay.textContent = state.awayYellow;
+      hy.classList.toggle('is-on', state.homeYellow > 0);
+      ay.classList.toggle('is-on', state.awayYellow > 0);
+      document.getElementById('homeYellowInput').value = state.homeYellow;
+      document.getElementById('awayYellowInput').value = state.awayYellow;
+
+      // Clock & Period
+      const clockRow = document.getElementById('clockRow');
+      const mClock = document.getElementById('matchClockEl');
+      const eClock = document.getElementById('extraClockEl');
+      if (state.timeDisplayMode === 'Hidden') {
+        clockRow.classList.add('is-off');
+      } else if (state.timeDisplayMode === 'Period Names') {
+        clockRow.classList.remove('is-off');
+        mClock.textContent = state.period;
+        eClock.textContent = '';
+      } else {
+        clockRow.classList.remove('is-off');
+        const total = state.minutes * 60 + state.seconds;
+        if (total <= 90 * 60) {
+          mClock.textContent = `${pad2(state.minutes)}:${pad2(state.seconds)}`;
+          eClock.textContent = '';
+        } else {
+          mClock.textContent = '90:00';
+          const ex = total - 90 * 60;
+          eClock.textContent = `+${Math.floor(ex / 60)}:${pad2(ex % 60)}`;
+        }
+      }
+      document.getElementById('minInput').value = state.minutes;
+      document.getElementById('secInput').value = state.seconds;
+
+      // Stoppage Time
+      document.getElementById('stoppageMask').classList.toggle('is-on', state.stoppageActive);
+      document.getElementById('addedTimeText').textContent = `+${state.stoppageMinutes}'`;
+      document.getElementById('toggleStoppageBtn').classList.toggle('is-on', state.stoppageActive);
+
+      // Extra Banners
+      const evEl = document.getElementById('eventBanner');
+      evEl.textContent = state.eventInfoText || 'HALFTIME';
+      evEl.classList.toggle('is-off', !state.eventBannerActive);
+      document.getElementById('toggleEventBannerBtn').classList.toggle('is-on', state.eventBannerActive);
+
+      const aggEl = document.getElementById('aggPill');
+      aggEl.textContent = state.aggText;
+      aggEl.classList.toggle('is-off', !state.aggActive);
+      document.getElementById('toggleAggBtn').classList.toggle('is-on', state.aggActive);
+
+      document.getElementById('toggleOverlayBtn').classList.toggle('is-on', state.overlayVisible);
+    }
+
+    // Intro / Outro Toggle
+    function setOverlayVisible(visible) {
+      clearTimeout(introOutroTimer);
+      const sb = document.getElementById('scorebugEl');
+      state.overlayVisible = visible;
+      if (visible) {
+        sb.classList.remove('is-outro');
+        sb.classList.add('is-hidden');
+        void sb.offsetWidth;
+        sb.classList.add('is-intro');
+        sb.classList.remove('is-hidden');
+        introOutroTimer = setTimeout(() => sb.classList.remove('is-intro'), 1100);
+      } else {
+        sb.classList.remove('is-intro');
+        sb.classList.add('is-outro');
+        void sb.offsetWidth;
+        sb.classList.add('is-hidden');
+        introOutroTimer = setTimeout(() => sb.classList.remove('is-outro'), 1100);
+      }
+      render();
+    }
+
+    // Goal Slide-In
+    function triggerGoal(side) {
+      clearTimeout(goalTimeout);
+      clearInterval(popInterval);
+
+      const bHome = document.getElementById('goalBannerHome');
+      const bAway = document.getElementById('goalBannerAway');
+      bHome.classList.remove('active');
+      bAway.classList.remove('active');
+
+      const target = side === 'home' ? bHome : bAway;
+      target.classList.add('active');
+
+      const popLetters = () => {
+        target.querySelectorAll('.goal-letter').forEach((l, idx) => {
+          setTimeout(() => {
+            l.classList.remove('pop');
+            void l.offsetWidth;
+            l.classList.add('pop');
+          }, idx * 30);
+        });
+      };
+      setTimeout(popLetters, 350);
+      popInterval = setInterval(popLetters, 1000);
+
+      setTimeout(() => {
+        if (side === 'home') state.homeGoals += 1;
+        else state.awayGoals += 1;
+        render();
+      }, 650);
+
+      goalTimeout = setTimeout(() => {
+        target.classList.remove('active');
+        clearInterval(popInterval);
+      }, 4500);
+    }
+
+    // Substitution
+    function triggerSub() {
+      subTimers.forEach(t => clearTimeout(t));
+      subTimers = [];
+
+      const side = document.getElementById('selectSubTeam').value;
+      const outName = (document.getElementById('inputPlayerOut').value || 'OUT').trim().toUpperCase();
+      const inName = (document.getElementById('inputPlayerIn').value || 'IN').trim().toUpperCase();
+
+      const mask = document.getElementById('subMask');
+      const bar = document.getElementById('subBar');
+      const arrow = document.getElementById('subArrowWrap');
+      const tag = document.getElementById('subStatusTag');
+      const name = document.getElementById('subPlayerName');
+
+      mask.classList.remove('side-home', 'side-away');
+      mask.classList.add(side === 'home' ? 'side-home' : 'side-away');
+
+      arrow.className = 'sub-arrow-wrap is-out';
+      tag.className = 'sub-status-tag is-out';
+      tag.textContent = 'OUT';
+      name.classList.remove('swapping');
+      name.textContent = outName;
+
+      bar.classList.remove('active');
+      void bar.offsetWidth;
+      bar.classList.add('active');
+
+      subTimers.push(setTimeout(() => {
+        name.classList.add('swapping');
+        arrow.className = 'sub-arrow-wrap is-in';
+        tag.className = 'sub-status-tag is-in';
+        tag.textContent = 'IN';
+        subTimers.push(setTimeout(() => {
+          name.textContent = inName;
+          name.classList.remove('swapping');
+        }, 220));
+      }, 2200));
+
+      subTimers.push(setTimeout(() => bar.classList.remove('active'), 5200));
+    }
+
+    // Cards
+    function triggerCard(type) {
+      clearTimeout(cardTimeout);
+      const side = document.getElementById('selectCardTeam').value;
+      const player = (document.getElementById('inputCardPlayer').value || 'PLAYER').trim().toUpperCase();
+
+      const mask = document.getElementById('cardMask');
+      const bar = document.getElementById('cardBar');
+      mask.classList.remove('side-home', 'side-away');
+      mask.classList.add(side === 'home' ? 'side-home' : 'side-away');
+
+      document.getElementById('cardRect').className = `card-rect ${type}`;
+      const lbl = document.getElementById('cardTypeLabel');
+      lbl.className = `card-type-label ${type}`;
+      lbl.textContent = type === 'yellow' ? 'YELLOW CARD' : 'RED CARD';
+      document.getElementById('cardPlayerName').textContent = player;
+
+      bar.classList.remove('active');
+      void bar.offsetWidth;
+      bar.classList.add('active');
+
+      // Also increment & animate the card badge inside the scoreboard
+      if (type === 'yellow') {
+        if (side === 'home') state.homeYellow += 1;
+        else state.awayYellow += 1;
+        render();
+        popBadge(side === 'home' ? 'homeYellowBadge' : 'awayYellowBadge');
+      } else {
+        if (side === 'home') state.homeRed += 1;
+        else state.awayRed += 1;
+        render();
+        popBadge(side === 'home' ? 'homeRedBadge' : 'awayRedBadge');
+      }
+
+      cardTimeout = setTimeout(() => bar.classList.remove('active'), 3800);
+    }
+
+    function popBadge(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+
+    // VAR
+    function triggerVar() {
+      clearInterval(varTimer);
+      let sec = Math.max(0, parseInt(document.getElementById('inputVarSec').value || '0', 10));
+      const decision = document.getElementById('selectVarDecision').value;
+      const bar = document.getElementById('varBar');
+      const subLbl = document.getElementById('varSubLabel');
+      const decTxt = document.getElementById('varDecisionText');
+
+      bar.classList.remove('active');
+      void bar.offsetWidth;
+      bar.classList.add('active');
+
+      const showDec = () => {
+        subLbl.textContent = 'VAR DECISION';
+        decTxt.textContent = decision;
+        const good = decision === 'PENALTY' || decision === 'GOAL AWARDED';
+        decTxt.className = `var-decision-text ${good ? 'dec-good' : 'dec-bad'}`;
+        setTimeout(() => bar.classList.remove('active'), 3000);
+      };
+
+      if (sec <= 0) { showDec(); return; }
+      subLbl.textContent = 'CHECKING...';
+      decTxt.textContent = `00:${pad2(sec)}`;
+      decTxt.className = 'var-decision-text dec-check';
+
+      varTimer = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) {
+          clearInterval(varTimer);
+          showDec();
+        } else {
+          decTxt.textContent = `00:${pad2(sec)}`;
+        }
+      }, 1000);
+    }
+
+    // Tab Switching
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('is-active', p.id === `tab-${target}`));
+      });
+    });
+
+    // Event Bindings
+    document.getElementById('toggleOverlayBtn').addEventListener('click', () => setOverlayVisible(!state.overlayVisible));
+    document.getElementById('btnChromaToggle').addEventListener('click', () => document.body.classList.toggle('chroma-bg'));
+
+    document.getElementById('homeGoalMinus').addEventListener('click', () => { state.homeGoals = Math.max(0, state.homeGoals - 1); render(); });
+    document.getElementById('homeGoalPlus').addEventListener('click', () => { state.homeGoals += 1; render(); });
+    document.getElementById('homeGoalInput').addEventListener('input', (e) => { state.homeGoals = Math.max(0, parseInt(e.target.value || '0', 10)); render(); });
+    document.getElementById('awayGoalMinus').addEventListener('click', () => { state.awayGoals = Math.max(0, state.awayGoals - 1); render(); });
+    document.getElementById('awayGoalPlus').addEventListener('click', () => { state.awayGoals += 1; render(); });
+    document.getElementById('awayGoalInput').addEventListener('input', (e) => { state.awayGoals = Math.max(0, parseInt(e.target.value || '0', 10)); render(); });
+
+    document.getElementById('triggerHomeGoalBtn').addEventListener('click', () => triggerGoal('home'));
+    document.getElementById('triggerAwayGoalBtn').addEventListener('click', () => triggerGoal('away'));
+
+    document.getElementById('homeRedMinus').addEventListener('click', () => { state.homeRed = Math.max(0, state.homeRed - 1); render(); });
+    document.getElementById('homeRedPlus').addEventListener('click', () => { state.homeRed += 1; render(); popBadge('homeRedBadge'); });
+    document.getElementById('homeRedInput').addEventListener('input', (e) => { state.homeRed = Math.max(0, parseInt(e.target.value || '0', 10)); render(); popBadge('homeRedBadge'); });
+    document.getElementById('awayRedMinus').addEventListener('click', () => { state.awayRed = Math.max(0, state.awayRed - 1); render(); });
+    document.getElementById('awayRedPlus').addEventListener('click', () => { state.awayRed += 1; render(); popBadge('awayRedBadge'); });
+    document.getElementById('awayRedInput').addEventListener('input', (e) => { state.awayRed = Math.max(0, parseInt(e.target.value || '0', 10)); render(); popBadge('awayRedBadge'); });
+
+    document.getElementById('homeYellowMinus').addEventListener('click', () => { state.homeYellow = Math.max(0, state.homeYellow - 1); render(); });
+    document.getElementById('homeYellowPlus').addEventListener('click', () => { state.homeYellow += 1; render(); popBadge('homeYellowBadge'); });
+    document.getElementById('homeYellowInput').addEventListener('input', (e) => { state.homeYellow = Math.max(0, parseInt(e.target.value || '0', 10)); render(); popBadge('homeYellowBadge'); });
+    document.getElementById('awayYellowMinus').addEventListener('click', () => { state.awayYellow = Math.max(0, state.awayYellow - 1); render(); });
+    document.getElementById('awayYellowPlus').addEventListener('click', () => { state.awayYellow += 1; render(); popBadge('awayYellowBadge'); });
+    document.getElementById('awayYellowInput').addEventListener('input', (e) => { state.awayYellow = Math.max(0, parseInt(e.target.value || '0', 10)); render(); popBadge('awayYellowBadge'); });
+
+    document.getElementById('minMinusBtn').addEventListener('click', () => { state.minutes = Math.max(0, state.minutes - 1); render(); });
+    document.getElementById('minPlusBtn').addEventListener('click', () => { state.minutes += 1; render(); });
+    document.getElementById('minInput').addEventListener('input', (e) => { state.minutes = Math.max(0, parseInt(e.target.value || '0', 10)); render(); });
+    document.getElementById('secMinusBtn').addEventListener('click', () => { state.seconds = (state.seconds + 59) % 60; render(); });
+    document.getElementById('secPlusBtn').addEventListener('click', () => { state.seconds = (state.seconds + 1) % 60; render(); });
+    document.getElementById('secInput').addEventListener('input', (e) => { state.seconds = Math.max(0, Math.min(59, parseInt(e.target.value || '0', 10))); render(); });
+
+    const playClockBtn = document.getElementById('playClockBtn');
+    playClockBtn.addEventListener('click', () => {
+      if (state.clockRunning) {
+        clearInterval(clockTimer);
+        state.clockRunning = false;
+        playClockBtn.textContent = '▶ Play';
+      } else {
+        state.clockRunning = true;
+        playClockBtn.textContent = '⏸ Pause';
+        clockTimer = setInterval(() => {
+          state.seconds += 1;
+          if (state.seconds >= 60) { state.seconds = 0; state.minutes += 1; }
+          render();
+        }, 1000);
+      }
+    });
+
+    document.getElementById('resetClockBtn').addEventListener('click', () => {
+      clearInterval(clockTimer);
+      state.clockRunning = false;
+      playClockBtn.textContent = '▶ Play';
+      state.minutes = 0;
+      state.seconds = 0;
+      render();
+    });
+
+    document.querySelectorAll('.period-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        state.period = pill.dataset.period;
+        document.querySelectorAll('.period-pill').forEach((p) => p.classList.toggle('is-active', p === pill));
+        render();
+      });
+    });
+
+    document.getElementById('toggleStoppageBtn').addEventListener('click', () => { state.stoppageActive = !state.stoppageActive; render(); });
+    document.getElementById('stoppageMinInput').addEventListener('input', (e) => { state.stoppageMinutes = Math.max(1, parseInt(e.target.value || '1', 10)); render(); });
+
+    document.getElementById('btnTriggerSub').addEventListener('click', triggerSub);
+    document.getElementById('btnYellowCard').addEventListener('click', () => triggerCard('yellow'));
+    document.getElementById('btnRedCard').addEventListener('click', () => triggerCard('red'));
+    document.getElementById('btnTriggerVar').addEventListener('click', triggerVar);
+
+    selectHome.addEventListener('change', (e) => { state.homeCode = e.target.value; render(); });
+    selectAway.addEventListener('change', (e) => { state.awayCode = e.target.value; render(); });
+    document.getElementById('btnSwapNations').addEventListener('click', () => {
+      [state.homeCode, state.awayCode] = [state.awayCode, state.homeCode];
+      [state.homeGoals, state.awayGoals] = [state.awayGoals, state.homeGoals];
+      [state.homeRed, state.awayRed] = [state.awayRed, state.homeRed];
+      render();
+    });
+    document.getElementById('timeDisplayModeSelect').addEventListener('change', (e) => { state.timeDisplayMode = e.target.value; render(); });
+
+    document.getElementById('toggleEventBannerBtn').addEventListener('click', () => { state.eventBannerActive = !state.eventBannerActive; render(); });
+    document.getElementById('eventInfoInput').addEventListener('input', (e) => { state.eventInfoText = e.target.value; render(); });
+    document.getElementById('toggleAggBtn').addEventListener('click', () => { state.aggActive = !state.aggActive; render(); });
+    document.getElementById('aggTextInput').addEventListener('input', (e) => { state.aggText = e.target.value; render(); });
+
+    // ============================================================
+    // LIVE SYNC ENGINE (BroadcastChannel + Firebase Realtime DB)
+    // ============================================================
+    const params = new URLSearchParams(window.location.search);
+    const isOverlayMode = params.get('mode') === 'overlay';
+    if (isOverlayMode) {
+      document.body.classList.add('overlay-mode');
+    }
+
+    let fbBaseUrl = params.get('fb') || '';
+    let fbRoom = params.get('room') || 'match-1';
+    try {
+      if (!fbBaseUrl) fbBaseUrl = localStorage.getItem('wc14_fb_url') || '';
+      if (!params.get('room')) fbRoom = localStorage.getItem('wc14_fb_room') || 'match-1';
+    } catch (e) {}
+
+    const fbUrlInput = document.getElementById('fbUrlInput');
+    const fbRoomInput = document.getElementById('fbRoomInput');
+    const overlayUrlInput = document.getElementById('overlayUrlInput');
+    const syncStatusBadge = document.getElementById('syncStatusBadge');
+
+    if (fbUrlInput) fbUrlInput.value = fbBaseUrl;
+    if (fbRoomInput) fbRoomInput.value = fbRoom;
+
+    let bc = null;
+    try {
+      bc = new BroadcastChannel('wc2014_scoreboard_sync');
+    } catch (e) {}
+
+    let lastRemoteEventId = 0;
+    let fbEventSource = null;
+    let fbPollTimer = null;
+
+    function updateOverlayUrlField() {
+      if (!overlayUrlInput) return;
+      const url = new URL(window.location.href.split('?')[0]);
+      url.searchParams.set('mode', 'overlay');
+      const cleanFb = (fbBaseUrl || '').trim().replace(/\/+$/, '');
+      if (cleanFb) {
+        url.searchParams.set('fb', cleanFb);
+        url.searchParams.set('room', (fbRoom || 'match-1').trim());
+      }
+      overlayUrlInput.value = url.toString();
+    }
+
+    function pushSyncState(eventPayload = null) {
+      if (isOverlayMode) return;
+      const packet = {
+        state: { ...state },
+        event: eventPayload ? { ...eventPayload, id: Date.now() + Math.random() } : null,
+        ts: Date.now()
+      };
+      if (bc) {
+        try { bc.postMessage(packet); } catch (e) {}
+      }
+      const cleanFb = (fbBaseUrl || '').trim().replace(/\/+$/, '');
+      if (cleanFb) {
+        const endpoint = `${cleanFb}/scoreboards/${encodeURIComponent(fbRoom || 'match-1')}.json`;
+        fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(packet)
+        }).catch(() => {});
+      }
+    }
+
+    function applyIncomingPacket(packet) {
+      if (!packet || !packet.state) return;
+      const prevVisible = state.overlayVisible;
+      Object.assign(state, packet.state);
+      if (prevVisible !== state.overlayVisible) {
+        setOverlayVisible(state.overlayVisible, true);
+      } else {
+        render();
+      }
+      if (packet.event && packet.event.id && packet.event.id !== lastRemoteEventId) {
+        lastRemoteEventId = packet.event.id;
+        const ev = packet.event;
+        if (ev.type === 'goal') triggerGoal(ev.side, true);
+        if (ev.type === 'sub') triggerSub(ev.side, ev.outName, ev.inName, true);
+        if (ev.type === 'card') triggerCard(ev.cardType, ev.side, ev.player, true);
+        if (ev.type === 'var') triggerVar(ev.decision, ev.sec, true);
+      }
+    }
+
+    if (bc) {
+      bc.onmessage = (e) => {
+        if (isOverlayMode) applyIncomingPacket(e.data);
+      };
+    }
+
+    function connectFirebase() {
+      if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
+      if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+
+      const cleanFb = (fbBaseUrl || '').trim().replace(/\/+$/, '');
+      if (!cleanFb) {
+        if (syncStatusBadge) {
+          syncStatusBadge.textContent = 'Local Sync Active';
+          syncStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200';
+        }
+        return;
+      }
+
+      const endpoint = `${cleanFb}/scoreboards/${encodeURIComponent(fbRoom || 'match-1')}.json`;
+      if (syncStatusBadge) {
+        syncStatusBadge.textContent = 'Connecting...';
+        syncStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-600 text-white';
+      }
+
+      if (isOverlayMode && typeof EventSource !== 'undefined') {
+        try {
+          fbEventSource = new EventSource(endpoint);
+          fbEventSource.addEventListener('put', (e) => {
+            try {
+              const parsed = JSON.parse(e.data);
+              if (parsed && parsed.data) applyIncomingPacket(parsed.data);
+            } catch (err) {}
+          });
+          fbEventSource.onopen = () => {
+            if (syncStatusBadge) {
+              syncStatusBadge.textContent = 'Firebase Connected';
+              syncStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white';
+            }
+          };
+          fbEventSource.onerror = () => {
+            if (syncStatusBadge) {
+              syncStatusBadge.textContent = 'Firebase Polling';
+              syncStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-600 text-white';
+            }
+          };
+        } catch (err) {}
+      } else {
+        fetch(endpoint).then(r => r.json()).then((data) => {
+          if (syncStatusBadge) {
+            syncStatusBadge.textContent = 'Firebase Connected';
+            syncStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white';
+          }
+          if (!isOverlayMode) pushSyncState();
+          else if (data) applyIncomingPacket(data);
+        }).catch(() => {
+          if (syncStatusBadge) {
+            syncStatusBadge.textContent = 'Connection Error';
+            syncStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white';
+          }
+        });
+      }
+    }
+
+    // Wrap render & actions to broadcast state
+    const _origRender = render;
+    render = function() {
+      _origRender();
+    };
+
+    // Hook into UI controls for live sync
+    document.querySelector('.studio-panel')?.addEventListener('click', (e) => {
+      if (e.target.closest('button')) setTimeout(() => pushSyncState(), 20);
+    });
+    document.querySelector('.studio-panel')?.addEventListener('input', () => {
+      setTimeout(() => pushSyncState(), 20);
+    });
+    document.querySelector('.studio-panel')?.addEventListener('change', () => {
+      setTimeout(() => pushSyncState(), 20);
+    });
+
+    // Override event triggers to include remote event broadcast
+    const _origTriggerGoal = triggerGoal;
+    triggerGoal = function(side, fromRemote = false) {
+      _origTriggerGoal(side);
+      if (!fromRemote) pushSyncState({ type: 'goal', side });
+    };
+
+    const _origTriggerSub = triggerSub;
+    triggerSub = function(rSide, rOut, rIn, fromRemote = false) {
+      if (fromRemote) {
+        document.getElementById('selectSubTeam').value = rSide;
+        document.getElementById('inputPlayerOut').value = rOut;
+        document.getElementById('inputPlayerIn').value = rIn;
+      }
+      _origTriggerSub();
+      if (!fromRemote) {
+        pushSyncState({
+          type: 'sub',
+          side: document.getElementById('selectSubTeam').value,
+          outName: document.getElementById('inputPlayerOut').value,
+          inName: document.getElementById('inputPlayerIn').value
+        });
+      }
+    };
+
+    const _origTriggerCard = triggerCard;
+    triggerCard = function(type, rSide, rPlayer, fromRemote = false) {
+      if (fromRemote) {
+        document.getElementById('selectCardTeam').value = rSide;
+        document.getElementById('inputCardPlayer').value = rPlayer;
+      }
+      _origTriggerCard(type);
+      if (!fromRemote) {
+        pushSyncState({
+          type: 'card',
+          cardType: type,
+          side: document.getElementById('selectCardTeam').value,
+          player: document.getElementById('inputCardPlayer').value
+        });
+      }
+    };
+
+    const _origTriggerVar = triggerVar;
+    triggerVar = function(rDec, rSec, fromRemote = false) {
+      if (fromRemote) {
+        document.getElementById('selectVarDecision').value = rDec;
+        document.getElementById('inputVarSec').value = rSec;
+      }
+      _origTriggerVar();
+      if (!fromRemote) {
+        pushSyncState({
+          type: 'var',
+          decision: document.getElementById('selectVarDecision').value,
+          sec: document.getElementById('inputVarSec').value
+        });
+      }
+    };
+
+    const _origSetOverlay = setOverlayVisible;
+    setOverlayVisible = function(visible, fromRemote = false) {
+      _origSetOverlay(visible);
+      if (!fromRemote) pushSyncState();
+    };
+
+    // OBS & Live Tab Listeners
+    document.getElementById('btnCopyOverlayUrl')?.addEventListener('click', () => {
+      updateOverlayUrlField();
+      overlayUrlInput.select();
+      try {
+        if (navigator.clipboard) navigator.clipboard.writeText(overlayUrlInput.value);
+        else document.execCommand('copy');
+      } catch (e) {
+        document.execCommand('copy');
+      }
+      const fb = document.getElementById('copyFeedback');
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 2000);
+    });
+
+    document.getElementById('btnPreviewOverlay')?.addEventListener('click', () => {
+      document.body.classList.toggle('overlay-mode');
+      if (document.body.classList.contains('overlay-mode')) {
+        const restoreBtn = document.createElement('button');
+        restoreBtn.id = 'restoreStudioBtn';
+        restoreBtn.textContent = 'Exit Overlay Preview';
+        restoreBtn.className = 'fixed bottom-4 right-4 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-bold border border-white/20 z-50 cursor-pointer';
+        restoreBtn.onclick = () => {
+          document.body.classList.remove('overlay-mode');
+          restoreBtn.remove();
+        };
+        document.body.appendChild(restoreBtn);
+      }
+    });
+
+    document.getElementById('btnDownloadHtml')?.addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'scoreboard.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('btnConnectFb')?.addEventListener('click', () => {
+      fbBaseUrl = fbUrlInput.value.trim();
+      fbRoom = fbRoomInput.value.trim() || 'match-1';
+      try {
+        localStorage.setItem('wc14_fb_url', fbBaseUrl);
+        localStorage.setItem('wc14_fb_room', fbRoom);
+      } catch (e) {}
+      updateOverlayUrlField();
+      connectFirebase();
+    });
+
+    document.getElementById('btnDisconnectFb')?.addEventListener('click', () => {
+      fbBaseUrl = '';
+      fbUrlInput.value = '';
+      try { localStorage.removeItem('wc14_fb_url'); } catch (e) {}
+      updateOverlayUrlField();
+      connectFirebase();
+    });
+
+    updateOverlayUrlField();
+    if (fbBaseUrl) connectFirebase();
+    render();
+    window.addEventListener('load', () => setOverlayVisible(true, true));
+  </script>
+</body>
+</html>
