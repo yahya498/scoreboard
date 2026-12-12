@@ -865,6 +865,44 @@
       cursor: pointer;
     }
     .period-pill.is-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .team-mode-pill {
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #241f35;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .team-mode-pill.is-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .club-logo-img {
+      position: absolute;
+      top: 50%;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      transform: translateY(-50%);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+      pointer-events: none;
+    }
+    .flag-wing.left .club-logo-img { left: 40px; }
+    .flag-wing.right .club-logo-img { right: 40px; }
+    .color-swatch-input {
+      width: 36px;
+      height: 32px;
+      padding: 2px;
+      border-radius: 6px;
+      background: var(--input-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1237,11 +1275,17 @@
       <!-- TAB 4: SETUP -->
       <div id="tab-setup" class="tab-pane space-y-4">
         <div class="bg-[#1c1829] p-4 rounded-xl border border-white/5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nations</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Teams</span>
+              <button id="btnModeNations" class="team-mode-pill is-active" type="button">🌍 Nations</button>
+              <button id="btnModeClubs" class="team-mode-pill" type="button">🛡️ Clubs</button>
+            </div>
             <button id="btnSwapNations" class="px-3 py-1.5 rounded-lg bg-[#2b2540] hover:bg-[#383152] text-xs font-bold text-slate-200 transition" type="button">⇄ Swap Sides</button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+          <!-- Nations Section -->
+          <div id="nationsSetupSection" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Home Nation</label>
               <select id="selectHome" class="studio-select"></select>
@@ -1249,6 +1293,95 @@
             <div>
               <label class="block text-xs text-slate-400 mb-1">Away Nation</label>
               <select id="selectAway" class="studio-select"></select>
+            </div>
+          </div>
+
+          <!-- Clubs Section -->
+          <div id="clubsSetupSection" class="hidden space-y-4 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Home Club -->
+              <div class="bg-[#14111f] p-3 rounded-xl border border-white/5 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Home Club (Left)</div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Club Preset</label>
+                  <select id="selectHomeClub" class="studio-select"></select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Code</label>
+                    <input id="homeClubCodeInput" class="studio-input uppercase text-center font-bold" type="text" maxlength="4" value="RMA" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Primary</label>
+                    <input id="homeClubColor1" class="color-swatch-input w-full" type="color" value="#ffffff" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Secondary</label>
+                    <input id="homeClubColor2" class="color-swatch-input w-full" type="color" value="#00529f" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 items-end">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Kit Style</label>
+                    <select id="homeClubPattern" class="studio-select text-xs">
+                      <option value="crest">Crest Shield</option>
+                      <option value="vstripes">Vertical Stripes</option>
+                      <option value="half">Half &amp; Half</option>
+                      <option value="hoops">Hoops</option>
+                      <option value="sash">Diagonal Sash</option>
+                    </select>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <label class="flex-1 text-center px-2 py-2 rounded-lg bg-[#262136] hover:bg-[#322b47] text-[11px] font-bold text-slate-200 cursor-pointer transition">
+                      Logo
+                      <input id="homeClubLogoInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button id="homeClubLogoClear" class="px-2.5 py-2 rounded-lg bg-[#262136] hover:bg-red-900/50 text-[11px] font-bold text-slate-300 transition" type="button" title="Clear logo">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Away Club -->
+              <div class="bg-[#14111f] p-3 rounded-xl border border-white/5 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Away Club (Right)</div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Club Preset</label>
+                  <select id="selectAwayClub" class="studio-select"></select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Code</label>
+                    <input id="awayClubCodeInput" class="studio-input uppercase text-center font-bold" type="text" maxlength="4" value="BAR" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Primary</label>
+                    <input id="awayClubColor1" class="color-swatch-input w-full" type="color" value="#004d98" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Secondary</label>
+                    <input id="awayClubColor2" class="color-swatch-input w-full" type="color" value="#a50044" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 items-end">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Kit Style</label>
+                    <select id="awayClubPattern" class="studio-select text-xs">
+                      <option value="crest">Crest Shield</option>
+                      <option value="vstripes" selected>Vertical Stripes</option>
+                      <option value="half">Half &amp; Half</option>
+                      <option value="hoops">Hoops</option>
+                      <option value="sash">Diagonal Sash</option>
+                    </select>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <label class="flex-1 text-center px-2 py-2 rounded-lg bg-[#262136] hover:bg-[#322b47] text-[11px] font-bold text-slate-200 cursor-pointer transition">
+                      Logo
+                      <input id="awayClubLogoInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button id="awayClubLogoClear" class="px-2.5 py-2 rounded-lg bg-[#262136] hover:bg-red-900/50 text-[11px] font-bold text-slate-300 transition" type="button" title="Clear logo">✕</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1361,6 +1494,45 @@
       code: n[0], name: n[1], emoji: n[2], layout: n[3], colors: n[4], bannerBg: n[5], textColors: n[6]
     }]));
 
+    const CLUBS = [
+      ['RMA', 'Real Madrid', '#ffffff', '#00529f', 'sash', '#00529f', ['#ffffff', '#febe10', '#ffffff']],
+      ['BAR', 'FC Barcelona', '#004d98', '#a50044', 'vstripes', '#a50044', ['#ffed02', '#ffffff', '#004d98']],
+      ['ATM', 'Atlético Madrid', '#cb3524', '#ffffff', 'vstripes', '#cb3524', ['#ffffff', '#1b365d', '#ffffff']],
+      ['SEV', 'Sevilla FC', '#ffffff', '#d4001a', 'sash', '#d4001a', ['#ffffff', '#ffffff', '#d4001a']],
+      ['ELC', 'Elche CF', '#ffffff', '#007a3d', 'hoops', '#007a3d', ['#ffffff', '#ffffff', '#007a3d']],
+      ['MCI', 'Manchester City', '#6cabdd', '#1c2c5b', 'crest', '#6cabdd', ['#ffffff', '#1c2c5b', '#ffffff']],
+      ['LIV', 'Liverpool', '#c8102e', '#00b2a9', 'crest', '#c8102e', ['#ffffff', '#f6eb61', '#ffffff']],
+      ['ARS', 'Arsenal', '#ef0107', '#ffffff', 'half', '#ef0107', ['#ffffff', '#063672', '#ffffff']],
+      ['CHE', 'Chelsea', '#034694', '#ffffff', 'crest', '#034694', ['#ffffff', '#dba111', '#ffffff']],
+      ['MUN', 'Man United', '#da291c', '#111111', 'half', '#da291c', ['#ffffff', '#fbe122', '#ffffff']],
+      ['BAY', 'Bayern Munich', '#dc052d', '#0066b2', 'crest', '#dc052d', ['#ffffff', '#ffffff', '#dc052d']],
+      ['BVB', 'Borussia Dortmund', '#fde100', '#111111', 'vstripes', '#111111', ['#fde100', '#ffffff', '#fde100']],
+      ['HSV', 'Hamburger SV', '#005ca9', '#ffffff', 'crest', '#005ca9', ['#ffffff', '#111111', '#ffffff']],
+      ['S04', 'Schalke 04', '#004d9d', '#ffffff', 'crest', '#004d9d', ['#ffffff', '#ffffff', '#004d9d']],
+      ['PSG', 'Paris Saint-Germain', '#004170', '#da291c', 'vstripes', '#004170', ['#ffffff', '#da291c', '#ffffff']],
+      ['AUX', 'AJ Auxerre', '#ffffff', '#0055a4', 'crest', '#0055a4', ['#ffffff', '#ffffff', '#0055a4']],
+      ['TOU', 'Toulouse FC', '#4f2d7f', '#ffffff', 'vstripes', '#4f2d7f', ['#ffffff', '#ffffff', '#4f2d7f']],
+      ['INT', 'Inter Milan', '#010e80', '#000000', 'vstripes', '#010e80', ['#ffffff', '#38bdf8', '#ffffff']],
+      ['MIL', 'AC Milan', '#fb090b', '#000000', 'vstripes', '#111111', ['#fb090b', '#ffffff', '#fb090b']],
+      ['JUV', 'Juventus', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#d4af37', '#ffffff']],
+      ['UDI', 'Udinese', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#d4af37', '#ffffff']],
+      ['FRO', 'Frosinone', '#f5d000', '#0055a5', 'sash', '#0055a5', ['#f5d000', '#ffffff', '#f5d000']],
+      ['HIL', 'Al Hilal', '#0033a0', '#ffffff', 'crest', '#0033a0', ['#ffffff', '#7dd3fc', '#ffffff']],
+      ['NAS', 'Al Nassr', '#f7d117', '#00338d', 'half', '#00338d', ['#f7d117', '#ffffff', '#f7d117']],
+      ['KHO', 'Al Kholood', '#991b1b', '#fbbf24', 'crest', '#991b1b', ['#fbbf24', '#ffffff', '#fbbf24']],
+      ['WAC', 'Wydad AC', '#c8102e', '#ffffff', 'crest', '#c8102e', ['#ffffff', '#ffffff', '#c8102e']],
+      ['RCA', 'Raja CA', '#007a3d', '#ffffff', 'crest', '#007a3d', ['#ffffff', '#d4af37', '#ffffff']],
+      ['FAR', 'AS FAR', '#111111', '#c8102e', 'hoops', '#111111', ['#c8102e', '#007a3d', '#ffffff']],
+      ['KAC', 'KAC Marrakech', '#c1272d', '#ffffff', 'crest', '#c1272d', ['#ffffff', '#ffffff', '#c1272d']],
+      ['MAT', 'MA Tétouan', '#dc2626', '#ffffff', 'vstripes', '#dc2626', ['#ffffff', '#ffffff', '#dc2626']],
+      ['CUSTOM', 'Custom Club...', '#1e293b', '#38bdf8', 'crest', '#1e293b', ['#ffffff', '#38bdf8', '#ffffff']]
+    ];
+
+    const CLUB_MAP = Object.fromEntries(CLUBS.map(c => [c[0], {
+      presetId: c[0], code: c[0] === 'CUSTOM' ? 'CLB' : c[0], name: c[1],
+      color1: c[2], color2: c[3], pattern: c[4], bannerBg: c[5], textColors: c[6]
+    }]));
+
     function renderFlagSvg(nation) {
       const c = nation.colors;
       switch (nation.layout) {
@@ -1391,10 +1563,64 @@
       }
     }
 
+    function getContrastText(hex) {
+      const clean = (hex || '#ffffff').replace('#', '');
+      if (clean.length !== 6) return '#ffffff';
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#0f172a' : '#ffffff';
+    }
+
+    function renderClubWing(club, side) {
+      const c1 = club.color1 || '#1e293b';
+      const c2 = club.color2 || '#38bdf8';
+      const pattern = club.pattern || 'crest';
+      let bgSvg = '';
+      if (pattern === 'vstripes') {
+        bgSvg = `<rect width="168" height="76" fill="${c1}"/><rect x="24" width="24" height="76" fill="${c2}"/><rect x="72" width="24" height="76" fill="${c2}"/><rect x="120" width="24" height="76" fill="${c2}"/>`;
+      } else if (pattern === 'half') {
+        bgSvg = `<rect width="84" height="76" x="0" fill="${c1}"/><rect width="84" height="76" x="84" fill="${c2}"/>`;
+      } else if (pattern === 'hoops') {
+        bgSvg = `<rect width="168" height="76" fill="${c1}"/><rect y="15" width="168" height="15" fill="${c2}"/><rect y="46" width="168" height="15" fill="${c2}"/>`;
+      } else if (pattern === 'sash') {
+        bgSvg = `<rect width="168" height="76" fill="${c1}"/><polygon points="-10,76 48,76 178,0 120,0" fill="${c2}"/>`;
+      } else {
+        bgSvg = `<defs><linearGradient id="cg_${side}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="168" height="76" fill="url(#cg_${side})"/>`;
+      }
+
+      if (club.logoDataUrl) {
+        return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none">${bgSvg}</svg><img class="club-logo-img" src="${club.logoDataUrl}" alt="${club.code} logo" />`;
+      }
+
+      const cx = side === 'home' ? 68 : 100;
+      const textCol = getContrastText(c1);
+      const codeTxt = (club.code || 'CLB').slice(0, 4).toUpperCase();
+      const shield = `<g transform="translate(${cx}, 38)"><path d="M -22,-22 L 22,-22 L 22,2 C 22,16 0,24 0,24 C 0,24 -22,16 -22,2 Z" fill="${c1}" stroke="${c2}" stroke-width="3.2"/><text x="0" y="5" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="${codeTxt.length > 3 ? 11 : 13}" fill="${textCol}">${codeTxt}</text></g>`;
+      return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none">${bgSvg}${shield}</svg>`;
+    }
+
     const state = {
       overlayVisible: true,
+      teamMode: 'nations',
       homeCode: 'GER',
       awayCode: 'MAR',
+      homeClub: {
+        presetId: 'RMA',
+        code: 'RMA',
+        color1: '#ffffff',
+        color2: '#00529f',
+        pattern: 'sash',
+        logoDataUrl: ''
+      },
+      awayClub: {
+        presetId: 'BAR',
+        code: 'BAR',
+        color1: '#004d98',
+        color2: '#a50044',
+        pattern: 'vstripes',
+        logoDataUrl: ''
+      },
       homeGoals: 0,
       awayGoals: 0,
       homeRed: 0,
@@ -1436,6 +1662,21 @@
       selectAway.appendChild(o2);
     });
 
+    const selectHomeClub = document.getElementById('selectHomeClub');
+    const selectAwayClub = document.getElementById('selectAwayClub');
+    CLUBS.forEach(([id, name]) => {
+      const label = id === 'CUSTOM' ? `✏️ ${name}` : `🛡️ ${id} — ${name}`;
+      const c1 = document.createElement('option');
+      c1.value = id;
+      c1.textContent = label;
+      selectHomeClub.appendChild(c1);
+
+      const c2 = document.createElement('option');
+      c2.value = id;
+      c2.textContent = label;
+      selectAwayClub.appendChild(c2);
+    });
+
     function pad2(n) {
       return String(Math.max(0, n)).padStart(2, '0');
     }
@@ -1454,17 +1695,54 @@
       });
     }
 
+    function getActiveSideConfig(side) {
+      if (state.teamMode === 'clubs') {
+        const club = side === 'home' ? state.homeClub : state.awayClub;
+        const preset = CLUB_MAP[club.presetId];
+        const bannerBg = (club.color2 && club.color2 !== '#ffffff') ? club.color2 : (club.color1 || '#1e293b');
+        const textColors = preset && club.presetId !== 'CUSTOM'
+          ? preset.textColors
+          : [getContrastText(bannerBg), club.color1 || '#ffffff', getContrastText(bannerBg)];
+        return {
+          isClub: true,
+          code: (club.code || 'CLB').toUpperCase(),
+          bannerBg,
+          textColors,
+          club
+        };
+      }
+      const nation = NATION_MAP[side === 'home' ? state.homeCode : state.awayCode];
+      return { isClub: false, ...nation };
+    }
+
     function render() {
-      const home = NATION_MAP[state.homeCode];
-      const away = NATION_MAP[state.awayCode];
+      const home = getActiveSideConfig('home');
+      const away = getActiveSideConfig('away');
+
+      const isClubs = state.teamMode === 'clubs';
+      document.getElementById('btnModeNations').classList.toggle('is-active', !isClubs);
+      document.getElementById('btnModeClubs').classList.toggle('is-active', isClubs);
+      document.getElementById('nationsSetupSection').classList.toggle('hidden', isClubs);
+      document.getElementById('clubsSetupSection').classList.toggle('hidden', !isClubs);
 
       document.getElementById('homeCodeEl').textContent = home.code;
       document.getElementById('awayCodeEl').textContent = away.code;
-      document.getElementById('homeFlagWrap').innerHTML = renderFlagSvg(home) + '<div class="flag-gloss"></div>';
-      document.getElementById('awayFlagWrap').innerHTML = renderFlagSvg(away) + '<div class="flag-gloss"></div>';
+      document.getElementById('homeFlagWrap').innerHTML = (home.isClub ? renderClubWing(home.club, 'home') : renderFlagSvg(home)) + '<div class="flag-gloss"></div>';
+      document.getElementById('awayFlagWrap').innerHTML = (away.isClub ? renderClubWing(away.club, 'away') : renderFlagSvg(away)) + '<div class="flag-gloss"></div>';
 
       selectHome.value = state.homeCode;
       selectAway.value = state.awayCode;
+
+      if (selectHomeClub) selectHomeClub.value = state.homeClub.presetId;
+      if (selectAwayClub) selectAwayClub.value = state.awayClub.presetId;
+      document.getElementById('homeClubCodeInput').value = state.homeClub.code;
+      document.getElementById('homeClubColor1').value = state.homeClub.color1;
+      document.getElementById('homeClubColor2').value = state.homeClub.color2;
+      document.getElementById('homeClubPattern').value = state.homeClub.pattern;
+      document.getElementById('awayClubCodeInput').value = state.awayClub.code;
+      document.getElementById('awayClubColor1').value = state.awayClub.color1;
+      document.getElementById('awayClubColor2').value = state.awayClub.color2;
+      document.getElementById('awayClubPattern').value = state.awayClub.pattern;
 
       document.getElementById('lblHomeGoals').textContent = home.code;
       document.getElementById('lblAwayGoals').textContent = away.code;
@@ -1835,12 +2113,81 @@
     document.getElementById('btnRedCard').addEventListener('click', () => triggerCard('red'));
     document.getElementById('btnTriggerVar').addEventListener('click', triggerVar);
 
+    document.getElementById('btnModeNations').addEventListener('click', () => { state.teamMode = 'nations'; render(); });
+    document.getElementById('btnModeClubs').addEventListener('click', () => { state.teamMode = 'clubs'; render(); });
+
     selectHome.addEventListener('change', (e) => { state.homeCode = e.target.value; render(); });
     selectAway.addEventListener('change', (e) => { state.awayCode = e.target.value; render(); });
+
+    function bindClubControls(side) {
+      const cap = side === 'home' ? 'Home' : 'Away';
+      const getClub = () => (side === 'home' ? state.homeClub : state.awayClub);
+
+      document.getElementById(`select${cap}Club`).addEventListener('change', (e) => {
+        const id = e.target.value;
+        const p = CLUB_MAP[id];
+        const club = getClub();
+        club.presetId = id;
+        if (p && id !== 'CUSTOM') {
+          club.code = p.code;
+          club.color1 = p.color1;
+          club.color2 = p.color2;
+          club.pattern = p.pattern;
+        }
+        state.teamMode = 'clubs';
+        render();
+      });
+
+      document.getElementById(`${side}ClubCodeInput`).addEventListener('input', (e) => {
+        const club = getClub();
+        club.code = (e.target.value || 'CLB').toUpperCase().slice(0, 4);
+        club.presetId = 'CUSTOM';
+        render();
+      });
+      document.getElementById(`${side}ClubColor1`).addEventListener('input', (e) => {
+        const club = getClub();
+        club.color1 = e.target.value;
+        club.presetId = 'CUSTOM';
+        render();
+      });
+      document.getElementById(`${side}ClubColor2`).addEventListener('input', (e) => {
+        const club = getClub();
+        club.color2 = e.target.value;
+        club.presetId = 'CUSTOM';
+        render();
+      });
+      document.getElementById(`${side}ClubPattern`).addEventListener('change', (e) => {
+        const club = getClub();
+        club.pattern = e.target.value;
+        render();
+      });
+      document.getElementById(`${side}ClubLogoInput`).addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          getClub().logoDataUrl = String(ev.target.result || '');
+          state.teamMode = 'clubs';
+          render();
+          pushSyncState();
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById(`${side}ClubLogoClear`).addEventListener('click', () => {
+        getClub().logoDataUrl = '';
+        document.getElementById(`${side}ClubLogoInput`).value = '';
+        render();
+      });
+    }
+    bindClubControls('home');
+    bindClubControls('away');
+
     document.getElementById('btnSwapNations').addEventListener('click', () => {
       [state.homeCode, state.awayCode] = [state.awayCode, state.homeCode];
+      [state.homeClub, state.awayClub] = [state.awayClub, state.homeClub];
       [state.homeGoals, state.awayGoals] = [state.awayGoals, state.homeGoals];
       [state.homeRed, state.awayRed] = [state.awayRed, state.homeRed];
+      [state.homeYellow, state.awayYellow] = [state.awayYellow, state.homeYellow];
       render();
     });
     document.getElementById('timeDisplayModeSelect').addEventListener('change', (e) => { state.timeDisplayMode = e.target.value; render(); });
