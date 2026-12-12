@@ -1332,13 +1332,14 @@
                     </select>
                   </div>
                   <div class="flex gap-1.5">
-                    <label class="flex-1 text-center px-2 py-2 rounded-lg bg-[#262136] hover:bg-[#322b47] text-[11px] font-bold text-slate-200 cursor-pointer transition">
-                      Logo
+                    <label id="homeClubDropZone" class="flex-1 text-center px-2 py-2 rounded-lg bg-[#262136] hover:bg-[#322b47] border border-dashed border-white/15 hover:border-[#f97316]/60 text-[11px] font-bold text-slate-200 cursor-pointer transition">
+                      📤 Upload / Drop Logo
                       <input id="homeClubLogoInput" type="file" accept="image/*" class="hidden" />
                     </label>
                     <button id="homeClubLogoClear" class="px-2.5 py-2 rounded-lg bg-[#262136] hover:bg-red-900/50 text-[11px] font-bold text-slate-300 transition" type="button" title="Clear logo">✕</button>
                   </div>
                 </div>
+                <div id="homeClubAutoStatus" class="hidden text-[10px] font-semibold text-emerald-400"></div>
               </div>
 
               <!-- Away Club -->
@@ -1374,13 +1375,14 @@
                     </select>
                   </div>
                   <div class="flex gap-1.5">
-                    <label class="flex-1 text-center px-2 py-2 rounded-lg bg-[#262136] hover:bg-[#322b47] text-[11px] font-bold text-slate-200 cursor-pointer transition">
-                      Logo
+                    <label id="awayClubDropZone" class="flex-1 text-center px-2 py-2 rounded-lg bg-[#262136] hover:bg-[#322b47] border border-dashed border-white/15 hover:border-[#f97316]/60 text-[11px] font-bold text-slate-200 cursor-pointer transition">
+                      📤 Upload / Drop Logo
                       <input id="awayClubLogoInput" type="file" accept="image/*" class="hidden" />
                     </label>
                     <button id="awayClubLogoClear" class="px-2.5 py-2 rounded-lg bg-[#262136] hover:bg-red-900/50 text-[11px] font-bold text-slate-300 transition" type="button" title="Clear logo">✕</button>
                   </div>
                 </div>
+                <div id="awayClubAutoStatus" class="hidden text-[10px] font-semibold text-emerald-400"></div>
               </div>
             </div>
           </div>
@@ -1470,63 +1472,368 @@
 
   <script>
     const NATIONS = [
-      ['GER','Germany','🇩🇪','h3',['#111111','#dd0000','#ffce00'],'#141414',['#e11d1d','#ffce00','#ffce00']],
-      ['MAR','Morocco','🇲🇦','custom_mar',['#c1272d','#006233'],'#c1272d',['#006233','#ffffff','#006233']],
-      ['BRA','Brazil','🇧🇷','custom_bra',['#009c3b','#ffdf00','#002776'],'#007a30',['#ffdf00','#ffffff','#002776']],
-      ['ARG','Argentina','🇦🇷','custom_arg',['#74acdf','#ffffff','#f6b40e'],'#3b82c4',['#f6b40e','#ffffff','#74acdf']],
-      ['FRA','France','🇫🇷','v3',['#002395','#ffffff','#ed2939'],'#002395',['#ffffff','#ffffff','#ed2939']],
-      ['ESP','Spain','🇪🇸','custom_esp',['#aa151b','#f1bf00','#aa151b'],'#aa151b',['#f1bf00','#ffffff','#f1bf00']],
-      ['POR','Portugal','🇵🇹','custom_por',['#006600','#ff0000','#ffff00'],'#991b1b',['#ffff00','#ffffff','#006600']],
-      ['ENG','England','🏴󠁧󠁢󠁥󠁮󠁧󠁿','cross',['#ffffff','#ce1124'],'#ce1124',['#ffffff','#ffffff','#ffffff']],
-      ['ITA','Italy','🇮🇹','v3',['#009246','#ffffff','#ce2b37'],'#009246',['#ffffff','#ce2b37','#ffffff']],
-      ['NED','Netherlands','🇳🇱','h3',['#ae1c28','#ffffff','#21468b'],'#f97316',['#ffffff','#21468b','#ffffff']],
-      ['BEL','Belgium','🇧🇪','v3',['#111111','#fdda24','#ef3340'],'#141414',['#ef3340','#fdda24','#fdda24']],
-      ['CRO','Croatia','🇭🇷','h3',['#ff0000','#ffffff','#171796'],'#171796',['#ff0000','#ffffff','#ffffff']],
-      ['JPN','Japan','🇯🇵','circle',['#ffffff','#bc002d'],'#111827',['#bc002d','#ffffff','#bc002d']],
-      ['USA','United States','🇺🇸','custom_usa',['#b22234','#ffffff','#3c3b6e'],'#3c3b6e',['#ffffff','#b22234','#ffffff']],
-      ['EGY','Egypt','🇪🇬','h3',['#ce1126','#ffffff','#000000'],'#141414',['#ce1126','#ffffff','#c09300']],
-      ['ALG','Algeria','🇩🇿','v2',['#006233','#ffffff'],'#006233',['#ffffff','#d21034','#ffffff']],
-      ['TUN','Tunisia','🇹🇳','circle',['#e70013','#ffffff'],'#e70013',['#ffffff','#ffffff','#ffffff']],
-      ['SEN','Senegal','🇸🇳','v3',['#00853f','#fdef42','#e31b23'],'#00853f',['#fdef42','#ffffff','#e31b23']]
+      ['AFG', 'Afghanistan', '🇦🇫', 'af', '#111111', ['#d32011', '#ffffff', '#007a36']],
+      ['ALB', 'Albania', '🇦🇱', 'al', '#e41e20', ['#111111', '#ffffff', '#111111']],
+      ['ALG', 'Algeria', '🇩🇿', 'dz', '#006233', ['#ffffff', '#d21034', '#ffffff']],
+      ['AND', 'Andorra', '🇦🇩', 'ad', '#0018a8', ['#fedf00', '#ffffff', '#d52b1e']],
+      ['ANG', 'Angola', '🇦🇴', 'ao', '#cc092f', ['#ffcb00', '#111111', '#ffcb00']],
+      ['ANT', 'Antigua & Barbuda', '🇦🇬', 'ag', '#ce1126', ['#fcd116', '#0072c6', '#ffffff']],
+      ['ARG', 'Argentina', '🇦🇷', 'ar', '#3b82c4', ['#f6b40e', '#ffffff', '#74acdf']],
+      ['ARM', 'Armenia', '🇦🇲', 'am', '#d90012', ['#f2a800', '#0033a0', '#ffffff']],
+      ['ARU', 'Aruba', '🇦🇼', 'aw', '#418fde', ['#ffd100', '#ef3340', '#ffffff']],
+      ['AUS', 'Australia', '🇦🇺', 'au', '#00008b', ['#ffd700', '#ffffff', '#ff0000']],
+      ['AUT', 'Austria', '🇦🇹', 'at', '#ed2939', ['#ffffff', '#ed2939', '#ffffff']],
+      ['AZE', 'Azerbaijan', '🇦🇿', 'az', '#00b5e2', ['#ef3340', '#509e2f', '#ffffff']],
+      ['BAH', 'Bahamas', '🇧🇸', 'bs', '#00778b', ['#ffc72c', '#111111', '#ffffff']],
+      ['BHR', 'Bahrain', '🇧🇭', 'bh', '#ce1126', ['#ffffff', '#ce1126', '#ffffff']],
+      ['BAN', 'Bangladesh', '🇧🇩', 'bd', '#006a4e', ['#f42a41', '#ffffff', '#f42a41']],
+      ['BAR', 'Barbados', '🇧🇧', 'bb', '#00267f', ['#ffc72c', '#111111', '#ffc72c']],
+      ['BLR', 'Belarus', '🇧🇾', 'by', '#c8313e', ['#4aa657', '#ffffff', '#c8313e']],
+      ['BEL', 'Belgium', '🇧🇪', 'be', '#141414', ['#ef3340', '#fdda24', '#fdda24']],
+      ['BLZ', 'Belize', '🇧🇿', 'bz', '#171696', ['#d90f19', '#ffffff', '#171696']],
+      ['BEN', 'Benin', '🇧🇯', 'bj', '#008751', ['#fcd116', '#e8112d', '#ffffff']],
+      ['BER', 'Bermuda', '🇧🇲', 'bm', '#cf142b', ['#ffffff', '#00247d', '#ffffff']],
+      ['BHU', 'Bhutan', '🇧🇹', 'bt', '#ff4e12', ['#ffd520', '#ffffff', '#ff4e12']],
+      ['BOL', 'Bolivia', '🇧🇴', 'bo', '#007934', ['#d52b1e', '#f9e300', '#ffffff']],
+      ['BIH', 'Bosnia & Herz.', '🇧🇦', 'ba', '#002395', ['#fecb00', '#ffffff', '#fecb00']],
+      ['BOT', 'Botswana', '🇧🇼', 'bw', '#6da9d2', ['#111111', '#ffffff', '#111111']],
+      ['BRA', 'Brazil', '🇧🇷', 'br', '#007a30', ['#ffdf00', '#ffffff', '#002776']],
+      ['BRU', 'Brunei', '🇧🇳', 'bn', '#f7e017', ['#111111', '#ffffff', '#cf1126']],
+      ['BUL', 'Bulgaria', '🇧🇬', 'bg', '#00966e', ['#ffffff', '#d62612', '#ffffff']],
+      ['BFA', 'Burkina Faso', '🇧🇫', 'bf', '#ef2b2d', ['#fcd116', '#009e49', '#ffffff']],
+      ['BDI', 'Burundi', '🇧🇮', 'bi', '#ce1126', ['#1eb53a', '#ffffff', '#ce1126']],
+      ['CAM', 'Cambodia', '🇰🇭', 'kh', '#032ea1', ['#e00025', '#ffffff', '#e00025']],
+      ['CMR', 'Cameroon', '🇨🇲', 'cm', '#007a5e', ['#ce1126', '#fcd116', '#ffffff']],
+      ['CAN', 'Canada', '🇨🇦', 'ca', '#ff0000', ['#ffffff', '#ff0000', '#ffffff']],
+      ['CPV', 'Cape Verde', '🇨🇻', 'cv', '#003893', ['#cf2027', '#f7d116', '#ffffff']],
+      ['CTA', 'Central African Rep.', '🇨🇫', 'cf', '#003082', ['#ffce00', '#289728', '#d21034']],
+      ['CHA', 'Chad', '🇹🇩', 'td', '#002664', ['#fecb00', '#c60c30', '#ffffff']],
+      ['CHI', 'Chile', '🇨🇱', 'cl', '#d52b1e', ['#ffffff', '#0039a6', '#ffffff']],
+      ['CHN', 'China', '🇨🇳', 'cn', '#de2910', ['#ffde00', '#ffffff', '#ffde00']],
+      ['COL', 'Colombia', '🇨🇴', 'co', '#fcd116', ['#003893', '#ce1126', '#ffffff']],
+      ['COM', 'Comoros', '🇰🇲', 'km', '#3d8e33', ['#ffc61e', '#ffffff', '#ce1126']],
+      ['CGO', 'Congo', '🇨🇬', 'cg', '#009543', ['#fbde4a', '#dc241f', '#ffffff']],
+      ['COD', 'DR Congo', '🇨🇩', 'cd', '#007fff', ['#f7d618', '#ce1021', '#ffffff']],
+      ['CRC', 'Costa Rica', '🇨🇷', 'cr', '#002b7f', ['#ce1126', '#ffffff', '#002b7f']],
+      ['CIV', "Côte d'Ivoire", '🇨🇮', 'ci', '#f77f00', ['#ffffff', '#009e60', '#ffffff']],
+      ['CRO', 'Croatia', '🇭🇷', 'hr', '#171796', ['#ff0000', '#ffffff', '#ffffff']],
+      ['CUB', 'Cuba', '🇨🇺', 'cu', '#002a8f', ['#cf142b', '#ffffff', '#002a8f']],
+      ['CUW', 'Curaçao', '🇨🇼', 'cw', '#002b7f', ['#f9e814', '#ffffff', '#002b7f']],
+      ['CYP', 'Cyprus', '🇨🇾', 'cy', '#d57800', ['#ffffff', '#4e5b31', '#ffffff']],
+      ['CZE', 'Czechia', '🇨🇿', 'cz', '#11457e', ['#d7141a', '#ffffff', '#11457e']],
+      ['DEN', 'Denmark', '🇩🇰', 'dk', '#c60c30', ['#ffffff', '#c60c30', '#ffffff']],
+      ['DJI', 'Djibouti', '🇩🇯', 'dj', '#6ab2e7', ['#12ad2b', '#ffffff', '#d7141a']],
+      ['DMA', 'Dominica', '🇩🇲', 'dm', '#006b3f', ['#fcd116', '#d41c30', '#ffffff']],
+      ['DOM', 'Dominican Rep.', '🇩🇴', 'do', '#002d62', ['#ce1126', '#ffffff', '#002d62']],
+      ['ECU', 'Ecuador', '🇪🇨', 'ec', '#ffdd00', ['#034ea2', '#ed1c24', '#ffffff']],
+      ['EGY', 'Egypt', '🇪🇬', 'eg', '#141414', ['#ce1126', '#ffffff', '#c09300']],
+      ['SLV', 'El Salvador', '🇸🇻', 'sv', '#0f47af', ['#ffffff', '#0f47af', '#ffffff']],
+      ['ENG', 'England', '🏴\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f', 'gb-eng', '#ce1124', ['#ffffff', '#ce1124', '#ffffff']],
+      ['EQG', 'Equatorial Guinea', '🇬🇶', 'gq', '#3e9a00', ['#ffffff', '#e32118', '#0073ce']],
+      ['ERI', 'Eritrea', '🇪🇷', 'er', '#ea0437', ['#12ad2b', '#4189dd', '#ffc726']],
+      ['EST', 'Estonia', '🇪🇪', 'ee', '#0072ce', ['#ffffff', '#111111', '#0072ce']],
+      ['SWZ', 'Eswatini', '🇸🇿', 'sz', '#3e5eb9', ['#ffd900', '#b10c0c', '#ffffff']],
+      ['ETH', 'Ethiopia', '🇪🇹', 'et', '#078930', ['#fcdd09', '#da121a', '#ffffff']],
+      ['FRO', 'Faroe Islands', '🇫🇴', 'fo', '#005eb8', ['#ef3340', '#ffffff', '#005eb8']],
+      ['FIJ', 'Fiji', '🇫🇯', 'fj', '#68bfe5', ['#ffffff', '#ce1126', '#002868']],
+      ['FIN', 'Finland', '🇫🇮', 'fi', '#003580', ['#ffffff', '#003580', '#ffffff']],
+      ['FRA', 'France', '🇫🇷', 'fr', '#002395', ['#ffffff', '#ffffff', '#ed2939']],
+      ['GAB', 'Gabon', '🇬🇦', 'ga', '#009e60', ['#fcd116', '#3a75c4', '#ffffff']],
+      ['GAM', 'Gambia', '🇬🇲', 'gm', '#ce1126', ['#0c1c8c', '#3a7728', '#ffffff']],
+      ['GEO', 'Georgia', '🇬🇪', 'ge', '#ff0000', ['#ffffff', '#ff0000', '#ffffff']],
+      ['GER', 'Germany', '🇩🇪', 'de', '#141414', ['#e11d1d', '#ffce00', '#ffce00']],
+      ['GHA', 'Ghana', '🇬🇭', 'gh', '#ce1126', ['#fcd116', '#006b3f', '#ffffff']],
+      ['GIB', 'Gibraltar', '🇬🇮', 'gi', '#da000c', ['#ffffff', '#da000c', '#ffffff']],
+      ['GRE', 'Greece', '🇬🇷', 'gr', '#0d5eaf', ['#ffffff', '#0d5eaf', '#ffffff']],
+      ['GRN', 'Grenada', '🇬🇩', 'gd', '#ce1126', ['#fcd116', '#007a5e', '#ffffff']],
+      ['GUA', 'Guatemala', '🇬🇹', 'gt', '#4997d0', ['#ffffff', '#4997d0', '#ffffff']],
+      ['GUI', 'Guinea', '🇬🇳', 'gn', '#ce1126', ['#fcd116', '#009460', '#ffffff']],
+      ['GNB', 'Guinea-Bissau', '🇬🇼', 'gw', '#ce1126', ['#fcd116', '#009e49', '#ffffff']],
+      ['GUY', 'Guyana', '🇬🇾', 'gy', '#009e49', ['#fcd116', '#ce1126', '#ffffff']],
+      ['HAI', 'Haiti', '🇭🇹', 'ht', '#00209f', ['#d21034', '#ffffff', '#00209f']],
+      ['HON', 'Honduras', '🇭🇳', 'hn', '#0073cf', ['#ffffff', '#0073cf', '#ffffff']],
+      ['HKG', 'Hong Kong', '🇭🇰', 'hk', '#de2910', ['#ffffff', '#de2910', '#ffffff']],
+      ['HUN', 'Hungary', '🇭🇺', 'hu', '#cd2a3e', ['#ffffff', '#436f4d', '#ffffff']],
+      ['ISL', 'Iceland', '🇮🇸', 'is', '#003897', ['#d72828', '#ffffff', '#003897']],
+      ['IND', 'India', '🇮🇳', 'in', '#ff9933', ['#ffffff', '#138808', '#000080']],
+      ['IDN', 'Indonesia', '🇮🇩', 'id', '#ff0000', ['#ffffff', '#ff0000', '#ffffff']],
+      ['IRN', 'Iran', '🇮🇷', 'ir', '#239f40', ['#ffffff', '#da0000', '#ffffff']],
+      ['IRQ', 'Iraq', '🇮🇶', 'iq', '#ce1126', ['#ffffff', '#007a3d', '#111111']],
+      ['IRL', 'Ireland', '🇮🇪', 'ie', '#169b62', ['#ffffff', '#ff883e', '#ffffff']],
+      ['ISR', 'Israel', '🇮🇱', 'il', '#0038b8', ['#ffffff', '#0038b8', '#ffffff']],
+      ['ITA', 'Italy', '🇮🇹', 'it', '#009246', ['#ffffff', '#ce2b37', '#ffffff']],
+      ['JAM', 'Jamaica', '🇯🇲', 'jm', '#009b3a', ['#fed100', '#111111', '#fed100']],
+      ['JPN', 'Japan', '🇯🇵', 'jp', '#111827', ['#bc002d', '#ffffff', '#bc002d']],
+      ['JOR', 'Jordan', '🇯🇴', 'jo', '#111111', ['#ce1126', '#007a3d', '#ffffff']],
+      ['KAZ', 'Kazakhstan', '🇰🇿', 'kz', '#00afca', ['#fec50c', '#ffffff', '#00afca']],
+      ['KEN', 'Kenya', '🇰🇪', 'ke', '#111111', ['#bb0000', '#006600', '#ffffff']],
+      ['PRK', 'North Korea', '🇰🇵', 'kp', '#024fa2', ['#ed1c27', '#ffffff', '#024fa2']],
+      ['KOR', 'South Korea', '🇰🇷', 'kr', '#003478', ['#ffffff', '#cd2e3a', '#ffffff']],
+      ['KOS', 'Kosovo', '🇽🇰', 'xk', '#244aa5', ['#d0a650', '#ffffff', '#244aa5']],
+      ['KUW', 'Kuwait', '🇰🇼', 'kw', '#007a3d', ['#ffffff', '#ce1126', '#111111']],
+      ['KGZ', 'Kyrgyzstan', '🇰🇬', 'kg', '#e8112d', ['#ffef00', '#ffffff', '#e8112d']],
+      ['LAO', 'Laos', '🇱🇦', 'la', '#002868', ['#ce1126', '#ffffff', '#002868']],
+      ['LVA', 'Latvia', '🇱🇻', 'lv', '#9e3039', ['#ffffff', '#9e3039', '#ffffff']],
+      ['LBN', 'Lebanon', '🇱🇧', 'lb', '#ee161f', ['#ffffff', '#00a651', '#ffffff']],
+      ['LES', 'Lesotho', '🇱🇸', 'ls', '#00209f', ['#ffffff', '#009543', '#111111']],
+      ['LBR', 'Liberia', '🇱🇷', 'lr', '#bf0a30', ['#ffffff', '#002868', '#ffffff']],
+      ['LBY', 'Libya', '🇱🇾', 'ly', '#111111', ['#e70013', '#239e46', '#ffffff']],
+      ['LIE', 'Liechtenstein', '🇱🇮', 'li', '#002b7f', ['#ce1126', '#ffd83d', '#ffffff']],
+      ['LTU', 'Lithuania', '🇱🇹', 'lt', '#006a44', ['#fdb913', '#c1272d', '#ffffff']],
+      ['LUX', 'Luxembourg', '🇱🇺', 'lu', '#00a1de', ['#ed2939', '#ffffff', '#00a1de']],
+      ['MAD', 'Madagascar', '🇲🇬', 'mg', '#fc3d32', ['#ffffff', '#007e3a', '#ffffff']],
+      ['MWI', 'Malawi', '🇲🇼', 'mw', '#ce1126', ['#111111', '#339e35', '#ffffff']],
+      ['MAS', 'Malaysia', '🇲🇾', 'my', '#010066', ['#cc0001', '#ffcc00', '#ffffff']],
+      ['MDV', 'Maldives', '🇲🇻', 'mv', '#d21034', ['#007e3a', '#ffffff', '#d21034']],
+      ['MLI', 'Mali', '🇲🇱', 'ml', '#14b53a', ['#fcd116', '#ce1126', '#ffffff']],
+      ['MLT', 'Malta', '🇲🇹', 'mt', '#cf142b', ['#ffffff', '#cf142b', '#ffffff']],
+      ['MTN', 'Mauritania', '🇲🇷', 'mr', '#00a95c', ['#ffd700', '#d01c1f', '#ffffff']],
+      ['MRI', 'Mauritius', '🇲🇺', 'mu', '#ea2839', ['#1a206d', '#ffd500', '#00a551']],
+      ['MEX', 'Mexico', '🇲🇽', 'mx', '#006847', ['#ffffff', '#ce1126', '#ffffff']],
+      ['MDA', 'Moldova', '🇲🇩', 'md', '#0046ae', ['#ffd200', '#cc092f', '#ffffff']],
+      ['MNG', 'Mongolia', '🇲🇳', 'mn', '#da2032', ['#0066b3', '#ffd900', '#ffffff']],
+      ['MNE', 'Montenegro', '🇲🇪', 'me', '#c40308', ['#d4af37', '#ffffff', '#c40308']],
+      ['MAR', 'Morocco', '🇲🇦', 'ma', '#c1272d', ['#006233', '#ffffff', '#006233']],
+      ['MOZ', 'Mozambique', '🇲🇿', 'mz', '#007168', ['#fce100', '#d21034', '#ffffff']],
+      ['MYA', 'Myanmar', '🇲🇲', 'mm', '#fecb00', ['#34b233', '#ea2839', '#ffffff']],
+      ['NAM', 'Namibia', '🇳🇦', 'na', '#003580', ['#d21034', '#009543', '#ffce00']],
+      ['NEP', 'Nepal', '🇳🇵', 'np', '#dc143c', ['#003893', '#ffffff', '#dc143c']],
+      ['NED', 'Netherlands', '🇳🇱', 'nl', '#f97316', ['#ffffff', '#21468b', '#ffffff']],
+      ['NZL', 'New Zealand', '🇳🇿', 'nz', '#00247d', ['#ffffff', '#cc142b', '#ffffff']],
+      ['NCA', 'Nicaragua', '🇳🇮', 'ni', '#0067c6', ['#ffffff', '#0067c6', '#ffffff']],
+      ['NIG', 'Niger', '🇳🇪', 'ne', '#e05206', ['#ffffff', '#0db02b', '#ffffff']],
+      ['NGA', 'Nigeria', '🇳🇬', 'ng', '#008751', ['#ffffff', '#008751', '#ffffff']],
+      ['MKD', 'North Macedonia', '🇲🇰', 'mk', '#d20000', ['#ffe600', '#ffffff', '#d20000']],
+      ['NIR', 'Northern Ireland', '🇬🇧', 'gb-nir', '#006847', ['#ffffff', '#ce1124', '#ffffff']],
+      ['NOR', 'Norway', '🇳🇴', 'no', '#ba0c2f', ['#ffffff', '#00205b', '#ffffff']],
+      ['OMA', 'Oman', '🇴🇲', 'om', '#db161b', ['#ffffff', '#008000', '#ffffff']],
+      ['PAK', 'Pakistan', '🇵🇰', 'pk', '#01411c', ['#ffffff', '#01411c', '#ffffff']],
+      ['PLE', 'Palestine', '🇵🇸', 'ps', '#111111', ['#007a3d', '#ce1126', '#ffffff']],
+      ['PAN', 'Panama', '🇵🇦', 'pa', '#005293', ['#ffffff', '#d21034', '#ffffff']],
+      ['PNG', 'Papua New Guinea', '🇵🇬', 'pg', '#ce1126', ['#111111', '#fcd116', '#ffffff']],
+      ['PAR', 'Paraguay', '🇵🇾', 'py', '#d52b1e', ['#ffffff', '#0038a8', '#ffffff']],
+      ['PER', 'Peru', '🇵🇪', 'pe', '#d91023', ['#ffffff', '#d91023', '#ffffff']],
+      ['PHI', 'Philippines', '🇵🇭', 'ph', '#0038a8', ['#ce1126', '#fcd116', '#ffffff']],
+      ['POL', 'Poland', '🇵🇱', 'pl', '#dc143c', ['#ffffff', '#dc143c', '#ffffff']],
+      ['POR', 'Portugal', '🇵🇹', 'pt', '#991b1b', ['#ffff00', '#ffffff', '#006600']],
+      ['PUR', 'Puerto Rico', '🇵🇷', 'pr', '#ed0000', ['#ffffff', '#0050f0', '#ffffff']],
+      ['QAT', 'Qatar', '🇶🇦', 'qa', '#8d1b3d', ['#ffffff', '#8d1b3d', '#ffffff']],
+      ['ROU', 'Romania', '🇷🇴', 'ro', '#002b7f', ['#fcd116', '#ce1126', '#ffffff']],
+      ['RUS', 'Russia', '🇷🇺', 'ru', '#0039a6', ['#ffffff', '#d52b1e', '#ffffff']],
+      ['RWA', 'Rwanda', '🇷🇼', 'rw', '#00a1de', ['#fad201', '#20603d', '#ffffff']],
+      ['KSA', 'Saudi Arabia', '🇸🇦', 'sa', '#006c35', ['#ffffff', '#006c35', '#ffffff']],
+      ['SCO', 'Scotland', '🏴\U000e0067\U000e0062\U000e0073\U000e0063\U000e0074\U000e007f', 'gb-sct', '#005eb8', ['#ffffff', '#005eb8', '#ffffff']],
+      ['SEN', 'Senegal', '🇸🇳', 'sn', '#00853f', ['#fdef42', '#ffffff', '#e31b23']],
+      ['SRB', 'Serbia', '🇷🇸', 'rs', '#c6363c', ['#0c4076', '#ffffff', '#c6363c']],
+      ['SEY', 'Seychelles', '🇸🇨', 'sc', '#003f87', ['#fcd856', '#d62828', '#007a3d']],
+      ['SLE', 'Sierra Leone', '🇸🇱', 'sl', '#1eb53a', ['#ffffff', '#0072c6', '#ffffff']],
+      ['SIN', 'Singapore', '🇸🇬', 'sg', '#ef3340', ['#ffffff', '#ef3340', '#ffffff']],
+      ['SVK', 'Slovakia', '🇸🇰', 'sk', '#0b4ea2', ['#ffffff', '#ee1c25', '#ffffff']],
+      ['SVN', 'Slovenia', '🇸🇮', 'si', '#005da4', ['#ffffff', '#ed1c24', '#ffffff']],
+      ['SOL', 'Solomon Islands', '🇸🇧', 'sb', '#0051ba', ['#fcd116', '#215b33', '#ffffff']],
+      ['SOM', 'Somalia', '🇸🇴', 'so', '#4189dd', ['#ffffff', '#4189dd', '#ffffff']],
+      ['RSA', 'South Africa', '🇿🇦', 'za', '#007a4d', ['#ffb612', '#de3831', '#ffffff']],
+      ['SSD', 'South Sudan', '🇸🇸', 'ss', '#078930', ['#fcdd09', '#da121a', '#0f47af']],
+      ['ESP', 'Spain', '🇪🇸', 'es', '#aa151b', ['#f1bf00', '#ffffff', '#f1bf00']],
+      ['SRI', 'Sri Lanka', '🇱🇰', 'lk', '#8d153a', ['#ffbe29', '#eb7400', '#00534e']],
+      ['SDN', 'Sudan', '🇸🇩', 'sd', '#d21034', ['#007229', '#ffffff', '#111111']],
+      ['SUR', 'Suriname', '🇸🇷', 'sr', '#377e3f', ['#b40a2d', '#ecc81d', '#ffffff']],
+      ['SWE', 'Sweden', '🇸🇪', 'se', '#006aa7', ['#fecc00', '#ffffff', '#fecc00']],
+      ['SUI', 'Switzerland', '🇨🇭', 'ch', '#ff0000', ['#ffffff', '#ff0000', '#ffffff']],
+      ['SYR', 'Syria', '🇸🇾', 'sy', '#ce1126', ['#ffffff', '#007a3d', '#111111']],
+      ['TPE', 'Chinese Taipei', '🇹🇼', 'tw', '#fe0000', ['#000095', '#ffffff', '#fe0000']],
+      ['TJK', 'Tajikistan', '🇹🇯', 'tj', '#cc0000', ['#ffffff', '#006600', '#f8c300']],
+      ['TAN', 'Tanzania', '🇹🇿', 'tz', '#1eb53a', ['#fcd116', '#00a3dd', '#111111']],
+      ['THA', 'Thailand', '🇹🇭', 'th', '#2d2a4a', ['#a51931', '#ffffff', '#2d2a4a']],
+      ['TOG', 'Togo', '🇹🇬', 'tg', '#006a4e', ['#ffce00', '#d21034', '#ffffff']],
+      ['TRI', 'Trinidad & Tobago', '🇹🇹', 'tt', '#ce1126', ['#ffffff', '#111111', '#ffffff']],
+      ['TUN', 'Tunisia', '🇹🇳', 'tn', '#e70013', ['#ffffff', '#e70013', '#ffffff']],
+      ['TUR', 'Türkiye', '🇹🇷', 'tr', '#e30a17', ['#ffffff', '#e30a17', '#ffffff']],
+      ['TKM', 'Turkmenistan', '🇹🇲', 'tm', '#00843d', ['#ffffff', '#d22630', '#ffffff']],
+      ['UGA', 'Uganda', '🇺🇬', 'ug', '#d90000', ['#fcdc04', '#111111', '#ffffff']],
+      ['UKR', 'Ukraine', '🇺🇦', 'ua', '#0057b7', ['#ffd700', '#ffffff', '#0057b7']],
+      ['UAE', 'United Arab Emirates', '🇦🇪', 'ae', '#00732f', ['#ff0000', '#ffffff', '#111111']],
+      ['USA', 'United States', '🇺🇸', 'us', '#3c3b6e', ['#ffffff', '#b22234', '#ffffff']],
+      ['URU', 'Uruguay', '🇺🇾', 'uy', '#0038a8', ['#fcd116', '#ffffff', '#0038a8']],
+      ['UZB', 'Uzbekistan', '🇺🇿', 'uz', '#0099b5', ['#1eb53a', '#ffffff', '#ce1126']],
+      ['VEN', 'Venezuela', '🇻🇪', 've', '#cf142b', ['#ffcc00', '#00247d', '#ffffff']],
+      ['VIE', 'Vietnam', '🇻🇳', 'vn', '#da251d', ['#ffff00', '#ffffff', '#da251d']],
+      ['WAL', 'Wales', '🏴\U000e0067\U000e0062\U000e0077\U000e006c\U000e0073\U000e007f', 'gb-wls', '#d30731', ['#ffffff', '#00ad36', '#ffffff']],
+      ['YEM', 'Yemen', '🇾🇪', 'ye', '#ce1126', ['#ffffff', '#111111', '#ce1126']],
+      ['ZAM', 'Zambia', '🇿🇲', 'zm', '#198a00', ['#de2010', '#ef7d00', '#ffffff']],
+      ['ZIM', 'Zimbabwe', '🇿🇼', 'zw', '#006400', ['#ffd200', '#d40000', '#ffffff']]
     ];
 
     const NATION_MAP = Object.fromEntries(NATIONS.map(n => [n[0], {
-      code: n[0], name: n[1], emoji: n[2], layout: n[3], colors: n[4], bannerBg: n[5], textColors: n[6]
+      code: n[0], name: n[1], emoji: n[2], iso2: n[3], bannerBg: n[4], textColors: n[5]
     }]));
 
-    const CLUBS = [
-      ['RMA', 'Real Madrid', '#ffffff', '#00529f', 'sash', '#00529f', ['#ffffff', '#febe10', '#ffffff']],
-      ['BAR', 'FC Barcelona', '#004d98', '#a50044', 'vstripes', '#a50044', ['#ffed02', '#ffffff', '#004d98']],
-      ['ATM', 'Atlético Madrid', '#cb3524', '#ffffff', 'vstripes', '#cb3524', ['#ffffff', '#1b365d', '#ffffff']],
-      ['SEV', 'Sevilla FC', '#ffffff', '#d4001a', 'sash', '#d4001a', ['#ffffff', '#ffffff', '#d4001a']],
-      ['ELC', 'Elche CF', '#ffffff', '#007a3d', 'hoops', '#007a3d', ['#ffffff', '#ffffff', '#007a3d']],
-      ['MCI', 'Manchester City', '#6cabdd', '#1c2c5b', 'crest', '#6cabdd', ['#ffffff', '#1c2c5b', '#ffffff']],
-      ['LIV', 'Liverpool', '#c8102e', '#00b2a9', 'crest', '#c8102e', ['#ffffff', '#f6eb61', '#ffffff']],
-      ['ARS', 'Arsenal', '#ef0107', '#ffffff', 'half', '#ef0107', ['#ffffff', '#063672', '#ffffff']],
-      ['CHE', 'Chelsea', '#034694', '#ffffff', 'crest', '#034694', ['#ffffff', '#dba111', '#ffffff']],
-      ['MUN', 'Man United', '#da291c', '#111111', 'half', '#da291c', ['#ffffff', '#fbe122', '#ffffff']],
-      ['BAY', 'Bayern Munich', '#dc052d', '#0066b2', 'crest', '#dc052d', ['#ffffff', '#ffffff', '#dc052d']],
-      ['BVB', 'Borussia Dortmund', '#fde100', '#111111', 'vstripes', '#111111', ['#fde100', '#ffffff', '#fde100']],
-      ['HSV', 'Hamburger SV', '#005ca9', '#ffffff', 'crest', '#005ca9', ['#ffffff', '#111111', '#ffffff']],
-      ['S04', 'Schalke 04', '#004d9d', '#ffffff', 'crest', '#004d9d', ['#ffffff', '#ffffff', '#004d9d']],
-      ['PSG', 'Paris Saint-Germain', '#004170', '#da291c', 'vstripes', '#004170', ['#ffffff', '#da291c', '#ffffff']],
-      ['AUX', 'AJ Auxerre', '#ffffff', '#0055a4', 'crest', '#0055a4', ['#ffffff', '#ffffff', '#0055a4']],
-      ['TOU', 'Toulouse FC', '#4f2d7f', '#ffffff', 'vstripes', '#4f2d7f', ['#ffffff', '#ffffff', '#4f2d7f']],
-      ['INT', 'Inter Milan', '#010e80', '#000000', 'vstripes', '#010e80', ['#ffffff', '#38bdf8', '#ffffff']],
-      ['MIL', 'AC Milan', '#fb090b', '#000000', 'vstripes', '#111111', ['#fb090b', '#ffffff', '#fb090b']],
-      ['JUV', 'Juventus', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#d4af37', '#ffffff']],
-      ['UDI', 'Udinese', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#d4af37', '#ffffff']],
-      ['FRO', 'Frosinone', '#f5d000', '#0055a5', 'sash', '#0055a5', ['#f5d000', '#ffffff', '#f5d000']],
-      ['HIL', 'Al Hilal', '#0033a0', '#ffffff', 'crest', '#0033a0', ['#ffffff', '#7dd3fc', '#ffffff']],
-      ['NAS', 'Al Nassr', '#f7d117', '#00338d', 'half', '#00338d', ['#f7d117', '#ffffff', '#f7d117']],
-      ['KHO', 'Al Kholood', '#991b1b', '#fbbf24', 'crest', '#991b1b', ['#fbbf24', '#ffffff', '#fbbf24']],
-      ['WAC', 'Wydad AC', '#c8102e', '#ffffff', 'crest', '#c8102e', ['#ffffff', '#ffffff', '#c8102e']],
-      ['RCA', 'Raja CA', '#007a3d', '#ffffff', 'crest', '#007a3d', ['#ffffff', '#d4af37', '#ffffff']],
-      ['FAR', 'AS FAR', '#111111', '#c8102e', 'hoops', '#111111', ['#c8102e', '#007a3d', '#ffffff']],
-      ['KAC', 'KAC Marrakech', '#c1272d', '#ffffff', 'crest', '#c1272d', ['#ffffff', '#ffffff', '#c1272d']],
-      ['MAT', 'MA Tétouan', '#dc2626', '#ffffff', 'vstripes', '#dc2626', ['#ffffff', '#ffffff', '#dc2626']],
-      ['CUSTOM', 'Custom Club...', '#1e293b', '#38bdf8', 'crest', '#1e293b', ['#ffffff', '#38bdf8', '#ffffff']]
+    const CLUB_GROUPS = [
+      { label: 'Morocco — Botola Pro', clubs: [
+        ['WAC', 'Wydad AC', '#c8102e', '#ffffff', 'crest', '#c8102e', ['#ffffff', '#ffffff', '#c8102e']],
+        ['RCA', 'Raja CA', '#007a3d', '#ffffff', 'crest', '#007a3d', ['#ffffff', '#d4af37', '#ffffff']],
+        ['FAR', 'AS FAR', '#111111', '#c8102e', 'hoops', '#111111', ['#c8102e', '#007a3d', '#ffffff']],
+        ['RSB', 'RS Berkane', '#f97316', '#111111', 'crest', '#f97316', ['#ffffff', '#111111', '#ffffff']],
+        ['FUS', 'FUS Rabat', '#dc2626', '#ffffff', 'half', '#dc2626', ['#ffffff', '#dc2626', '#ffffff']],
+        ['MAS', 'Maghreb de Fès', '#facc15', '#111111', 'vstripes', '#facc15', ['#111111', '#ffffff', '#111111']],
+        ['OCS', 'Olympique Safi', '#0038a8', '#dc2626', 'half', '#0038a8', ['#ffffff', '#dc2626', '#ffffff']],
+        ['IRT', 'Ittihad Tanger', '#0055a4', '#ffffff', 'vstripes', '#0055a4', ['#ffffff', '#0055a4', '#ffffff']],
+        ['HUSA', 'Hassania Agadir', '#dc2626', '#ffffff', 'crest', '#dc2626', ['#ffffff', '#dc2626', '#ffffff']],
+        ['KAC', 'KAC Marrakech', '#c1272d', '#ffffff', 'crest', '#c1272d', ['#ffffff', '#ffffff', '#c1272d']],
+        ['MAT', 'MA Tétouan', '#dc2626', '#ffffff', 'vstripes', '#dc2626', ['#ffffff', '#ffffff', '#dc2626']],
+        ['DHJ', 'Difaâ El Jadidi', '#16a34a', '#ffffff', 'crest', '#16a34a', ['#ffffff', '#16a34a', '#ffffff']],
+        ['CODM', 'CODM Meknès', '#dc2626', '#ffffff', 'crest', '#dc2626', ['#ffffff', '#dc2626', '#ffffff']],
+        ['SCCM', 'Chabab Mohammédia', '#dc2626', '#111111', 'vstripes', '#dc2626', ['#ffffff', '#111111', '#ffffff']]
+      ]},
+      { label: 'Spain — La Liga', clubs: [
+        ['RMA', 'Real Madrid', '#ffffff', '#00529f', 'sash', '#00529f', ['#ffffff', '#febe10', '#ffffff']],
+        ['BAR', 'FC Barcelona', '#004d98', '#a50044', 'vstripes', '#a50044', ['#ffed02', '#ffffff', '#004d98']],
+        ['ATM', 'Atlético Madrid', '#cb3524', '#ffffff', 'vstripes', '#cb3524', ['#ffffff', '#1b365d', '#ffffff']],
+        ['ATH', 'Athletic Club', '#ee2523', '#ffffff', 'vstripes', '#ee2523', ['#ffffff', '#111111', '#ffffff']],
+        ['RSO', 'Real Sociedad', '#0067b1', '#ffffff', 'vstripes', '#0067b1', ['#ffffff', '#0067b1', '#ffffff']],
+        ['VIL', 'Villarreal', '#ffe667', '#005187', 'crest', '#ffe667', ['#005187', '#ffffff', '#005187']],
+        ['BET', 'Real Betis', '#0bb363', '#ffffff', 'vstripes', '#0bb363', ['#ffffff', '#0bb363', '#ffffff']],
+        ['SEV', 'Sevilla FC', '#ffffff', '#d4001a', 'sash', '#d4001a', ['#ffffff', '#ffffff', '#d4001a']],
+        ['VAL', 'Valencia CF', '#ffffff', '#111111', 'half', '#111111', ['#f97316', '#ffffff', '#f97316']],
+        ['GIR', 'Girona FC', '#cd122d', '#ffffff', 'vstripes', '#cd122d', ['#ffffff', '#cd122d', '#ffffff']],
+        ['CEL', 'Celta Vigo', '#8ac3ee', '#ffffff', 'crest', '#8ac3ee', ['#ffffff', '#ce1126', '#ffffff']],
+        ['OSA', 'Osasuna', '#d91a21', '#0a346f', 'half', '#d91a21', ['#ffffff', '#0a346f', '#ffffff']],
+        ['MLL', 'RCD Mallorca', '#e20613', '#111111', 'half', '#e20613', ['#ffffff', '#111111', '#ffffff']],
+        ['RAY', 'Rayo Vallecano', '#ffffff', '#e53027', 'sash', '#e53027', ['#ffffff', '#e53027', '#ffffff']],
+        ['GET', 'Getafe CF', '#005999', '#ffffff', 'crest', '#005999', ['#ffffff', '#005999', '#ffffff']],
+        ['ESP', 'RCD Espanyol', '#007fc8', '#ffffff', 'vstripes', '#007fc8', ['#ffffff', '#007fc8', '#ffffff']],
+        ['ALA', 'Deportivo Alavés', '#0053a0', '#ffffff', 'vstripes', '#0053a0', ['#ffffff', '#0053a0', '#ffffff']],
+        ['LPA', 'Las Palmas', '#ffe400', '#005ba6', 'half', '#005ba6', ['#ffe400', '#ffffff', '#ffe400']],
+        ['ELC', 'Elche CF', '#ffffff', '#007a3d', 'hoops', '#007a3d', ['#ffffff', '#ffffff', '#007a3d']],
+        ['VLL', 'Real Valladolid', '#5a2d82', '#ffffff', 'vstripes', '#5a2d82', ['#ffffff', '#5a2d82', '#ffffff']]
+      ]},
+      { label: 'England — Premier League', clubs: [
+        ['ARS', 'Arsenal', '#ef0107', '#ffffff', 'half', '#ef0107', ['#ffffff', '#063672', '#ffffff']],
+        ['AVL', 'Aston Villa', '#670e36', '#95bfe5', 'half', '#670e36', ['#95bfe5', '#ffffff', '#95bfe5']],
+        ['BOU', 'Bournemouth', '#da291c', '#111111', 'vstripes', '#da291c', ['#ffffff', '#111111', '#ffffff']],
+        ['BRE', 'Brentford', '#e30613', '#ffffff', 'vstripes', '#e30613', ['#ffffff', '#111111', '#ffffff']],
+        ['BHA', 'Brighton', '#0057b8', '#ffffff', 'vstripes', '#0057b8', ['#ffffff', '#0057b8', '#ffffff']],
+        ['CHE', 'Chelsea', '#034694', '#ffffff', 'crest', '#034694', ['#ffffff', '#dba111', '#ffffff']],
+        ['CRY', 'Crystal Palace', '#1b458f', '#c4122e', 'vstripes', '#1b458f', ['#c4122e', '#ffffff', '#c4122e']],
+        ['EVE', 'Everton', '#003399', '#ffffff', 'crest', '#003399', ['#ffffff', '#003399', '#ffffff']],
+        ['FUL', 'Fulham', '#ffffff', '#111111', 'half', '#111111', ['#ffffff', '#cc0000', '#ffffff']],
+        ['IPS', 'Ipswich Town', '#3a64a3', '#ffffff', 'crest', '#3a64a3', ['#ffffff', '#3a64a3', '#ffffff']],
+        ['LEI', 'Leicester City', '#003090', '#fdbe11', 'crest', '#003090', ['#fdbe11', '#ffffff', '#fdbe11']],
+        ['LIV', 'Liverpool', '#c8102e', '#00b2a9', 'crest', '#c8102e', ['#ffffff', '#f6eb61', '#ffffff']],
+        ['MCI', 'Manchester City', '#6cabdd', '#1c2c5b', 'crest', '#6cabdd', ['#ffffff', '#1c2c5b', '#ffffff']],
+        ['MUN', 'Manchester United', '#da291c', '#111111', 'half', '#da291c', ['#ffffff', '#fbe122', '#ffffff']],
+        ['NEW', 'Newcastle United', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#111111', '#ffffff']],
+        ['NFO', 'Nottingham Forest', '#dd0000', '#ffffff', 'crest', '#dd0000', ['#ffffff', '#dd0000', '#ffffff']],
+        ['SOU', 'Southampton', '#d71920', '#ffffff', 'vstripes', '#d71920', ['#ffffff', '#111111', '#ffffff']],
+        ['TOT', 'Tottenham Hotspur', '#ffffff', '#132257', 'crest', '#132257', ['#ffffff', '#132257', '#ffffff']],
+        ['WHU', 'West Ham United', '#7a263a', '#1bb1e7', 'half', '#7a263a', ['#1bb1e7', '#ffffff', '#1bb1e7']],
+        ['WOL', 'Wolverhampton', '#fdb913', '#111111', 'crest', '#fdb913', ['#111111', '#ffffff', '#111111']]
+      ]},
+      { label: 'Italy — Serie A', clubs: [
+        ['INT', 'Inter Milan', '#010e80', '#000000', 'vstripes', '#010e80', ['#ffffff', '#38bdf8', '#ffffff']],
+        ['MIL', 'AC Milan', '#fb090b', '#000000', 'vstripes', '#111111', ['#fb090b', '#ffffff', '#fb090b']],
+        ['JUV', 'Juventus', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#d4af37', '#ffffff']],
+        ['NAP', 'Napoli', '#008fd7', '#ffffff', 'crest', '#008fd7', ['#ffffff', '#008fd7', '#ffffff']],
+        ['ATA', 'Atalanta', '#1e71b8', '#111111', 'vstripes', '#1e71b8', ['#ffffff', '#111111', '#ffffff']],
+        ['ROM', 'AS Roma', '#8e1f2f', '#f0bc42', 'crest', '#8e1f2f', ['#f0bc42', '#ffffff', '#f0bc42']],
+        ['LAZ', 'Lazio', '#87d8f7', '#ffffff', 'crest', '#87d8f7', ['#ffffff', '#1e3a8a', '#ffffff']],
+        ['FIO', 'Fiorentina', '#482e92', '#ffffff', 'crest', '#482e92', ['#ffffff', '#482e92', '#ffffff']],
+        ['BOL', 'Bologna', '#1a2f48', '#a21c26', 'vstripes', '#a21c26', ['#ffffff', '#1a2f48', '#ffffff']],
+        ['TOR', 'Torino', '#8a1e03', '#ffffff', 'crest', '#8a1e03', ['#ffffff', '#8a1e03', '#ffffff']],
+        ['UDI', 'Udinese', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#d4af37', '#ffffff']],
+        ['GEN', 'Genoa', '#ad1926', '#092b49', 'half', '#ad1926', ['#ffffff', '#092b49', '#ffffff']],
+        ['PAR', 'Parma', '#ffffff', '#111111', 'sash', '#111111', ['#ffdd00', '#ffffff', '#ffdd00']],
+        ['COM', 'Como 1907', '#0055a5', '#ffffff', 'crest', '#0055a5', ['#ffffff', '#0055a5', '#ffffff']],
+        ['FRO', 'Frosinone', '#f5d000', '#0055a5', 'sash', '#0055a5', ['#f5d000', '#ffffff', '#f5d000']]
+      ]},
+      { label: 'Germany — Bundesliga', clubs: [
+        ['BAY', 'Bayern Munich', '#dc052d', '#0066b2', 'crest', '#dc052d', ['#ffffff', '#ffffff', '#dc052d']],
+        ['LEV', 'Bayer Leverkusen', '#e32221', '#111111', 'half', '#e32221', ['#ffffff', '#111111', '#ffffff']],
+        ['BVB', 'Borussia Dortmund', '#fde100', '#111111', 'vstripes', '#111111', ['#fde100', '#ffffff', '#fde100']],
+        ['RBL', 'RB Leipzig', '#ffffff', '#dd0741', 'crest', '#dd0741', ['#ffffff', '#dd0741', '#ffffff']],
+        ['VFB', 'VfB Stuttgart', '#ffffff', '#e32219', 'hoops', '#e32219', ['#ffffff', '#e32219', '#ffffff']],
+        ['SGE', 'Eintracht Frankfurt', '#e1000f', '#111111', 'vstripes', '#111111', ['#e1000f', '#ffffff', '#e1000f']],
+        ['SCF', 'SC Freiburg', '#e30613', '#111111', 'vstripes', '#e30613', ['#ffffff', '#111111', '#ffffff']],
+        ['WOB', 'VfL Wolfsburg', '#65b32e', '#ffffff', 'crest', '#65b32e', ['#ffffff', '#65b32e', '#ffffff']],
+        ['BMG', 'Mönchengladbach', '#111111', '#ffffff', 'crest', '#111111', ['#ffffff', '#16a34a', '#ffffff']],
+        ['SVW', 'Werder Bremen', '#1d9053', '#ffffff', 'crest', '#1d9053', ['#ffffff', '#1d9053', '#ffffff']],
+        ['HSV', 'Hamburger SV', '#005ca9', '#ffffff', 'crest', '#005ca9', ['#ffffff', '#111111', '#ffffff']],
+        ['S04', 'Schalke 04', '#004d9d', '#ffffff', 'crest', '#004d9d', ['#ffffff', '#ffffff', '#004d9d']]
+      ]},
+      { label: 'France — Ligue 1', clubs: [
+        ['PSG', 'Paris Saint-Germain', '#004170', '#da291c', 'vstripes', '#004170', ['#ffffff', '#da291c', '#ffffff']],
+        ['OM', 'Marseille', '#ffffff', '#2faee0', 'crest', '#2faee0', ['#ffffff', '#2faee0', '#ffffff']],
+        ['ASM', 'AS Monaco', '#e51b24', '#ffffff', 'sash', '#e51b24', ['#ffffff', '#e51b24', '#ffffff']],
+        ['LOSC', 'Lille', '#e01e13', '#1a2540', 'crest', '#e01e13', ['#ffffff', '#1a2540', '#ffffff']],
+        ['OL', 'Lyon', '#ffffff', '#14387f', 'sash', '#14387f', ['#ffffff', '#da291c', '#ffffff']],
+        ['OGCN', 'OGC Nice', '#cc0000', '#111111', 'vstripes', '#cc0000', ['#ffffff', '#111111', '#ffffff']],
+        ['RCL', 'RC Lens', '#ec1c24', '#fff200', 'vstripes', '#ec1c24', ['#fff200', '#ffffff', '#fff200']],
+        ['SRFC', 'Rennes', '#e30613', '#111111', 'half', '#e30613', ['#ffffff', '#111111', '#ffffff']],
+        ['SB29', 'Brest', '#e30613', '#ffffff', 'crest', '#e30613', ['#ffffff', '#e30613', '#ffffff']],
+        ['TOU', 'Toulouse FC', '#4f2d7f', '#ffffff', 'vstripes', '#4f2d7f', ['#ffffff', '#ffffff', '#4f2d7f']],
+        ['AUX', 'AJ Auxerre', '#ffffff', '#0055a4', 'crest', '#0055a4', ['#ffffff', '#ffffff', '#0055a4']],
+        ['ASSE', 'Saint-Étienne', '#009045', '#ffffff', 'crest', '#009045', ['#ffffff', '#009045', '#ffffff']]
+      ]},
+      { label: 'Europe — Portugal, Netherlands, Turkey & More', clubs: [
+        ['SLB', 'Benfica', '#e30613', '#ffffff', 'crest', '#e30613', ['#ffffff', '#e30613', '#ffffff']],
+        ['FCP', 'FC Porto', '#00428c', '#ffffff', 'vstripes', '#00428c', ['#ffffff', '#00428c', '#ffffff']],
+        ['SCP', 'Sporting CP', '#008057', '#ffffff', 'hoops', '#008057', ['#ffffff', '#008057', '#ffffff']],
+        ['SCB', 'SC Braga', '#d91023', '#ffffff', 'crest', '#d91023', ['#ffffff', '#d91023', '#ffffff']],
+        ['AJA', 'Ajax', '#ffffff', '#d2122e', 'vstripes', '#d2122e', ['#ffffff', '#d2122e', '#ffffff']],
+        ['PSV', 'PSV Eindhoven', '#ed1c24', '#ffffff', 'vstripes', '#ed1c24', ['#ffffff', '#111111', '#ffffff']],
+        ['FEY', 'Feyenoord', '#ee1c25', '#ffffff', 'half', '#ee1c25', ['#ffffff', '#111111', '#ffffff']],
+        ['GAL', 'Galatasaray', '#a90432', '#fdb912', 'half', '#a90432', ['#fdb912', '#ffffff', '#fdb912']],
+        ['FEN', 'Fenerbahçe', '#ffed00', '#002d72', 'vstripes', '#002d72', ['#ffed00', '#ffffff', '#ffed00']],
+        ['BJK', 'Beşiktaş', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#111111', '#ffffff']],
+        ['CEL', 'Celtic', '#018749', '#ffffff', 'hoops', '#018749', ['#ffffff', '#018749', '#ffffff']],
+        ['RAN', 'Rangers', '#1b458f', '#ffffff', 'crest', '#1b458f', ['#ffffff', '#cc0000', '#ffffff']],
+        ['BRU', 'Club Brugge', '#0066b3', '#111111', 'vstripes', '#0066b3', ['#ffffff', '#111111', '#ffffff']],
+        ['AND', 'Anderlecht', '#562b85', '#ffffff', 'crest', '#562b85', ['#ffffff', '#562b85', '#ffffff']],
+        ['SHK', 'Shakhtar Donetsk', '#ff6600', '#111111', 'vstripes', '#ff6600', ['#111111', '#ffffff', '#111111']],
+        ['RBS', 'RB Salzburg', '#ffffff', '#cc0000', 'crest', '#cc0000', ['#ffffff', '#cc0000', '#ffffff']],
+        ['OLY', 'Olympiacos', '#dc0714', '#ffffff', 'vstripes', '#dc0714', ['#ffffff', '#dc0714', '#ffffff']],
+        ['DZG', 'Dinamo Zagreb', '#004fa3', '#ffffff', 'crest', '#004fa3', ['#ffffff', '#004fa3', '#ffffff']]
+      ]},
+      { label: 'Saudi Pro League, Africa & Middle East', clubs: [
+        ['HIL', 'Al Hilal', '#0033a0', '#ffffff', 'crest', '#0033a0', ['#ffffff', '#7dd3fc', '#ffffff']],
+        ['NAS', 'Al Nassr', '#f7d117', '#00338d', 'half', '#00338d', ['#f7d117', '#ffffff', '#f7d117']],
+        ['ITT', 'Al Ittihad', '#facc15', '#111111', 'vstripes', '#111111', ['#facc15', '#ffffff', '#facc15']],
+        ['AHL', 'Al Ahli Saudi', '#006c35', '#ffffff', 'crest', '#006c35', ['#ffffff', '#006c35', '#ffffff']],
+        ['SHB', 'Al Shabab', '#ffffff', '#111111', 'vstripes', '#111111', ['#ffffff', '#f97316', '#ffffff']],
+        ['QAD', 'Al Qadsiah', '#dc2626', '#facc15', 'half', '#dc2626', ['#facc15', '#ffffff', '#facc15']],
+        ['KHO', 'Al Kholood', '#991b1b', '#fbbf24', 'crest', '#991b1b', ['#fbbf24', '#ffffff', '#fbbf24']],
+        ['ASC', 'Al Ahly (Egypt)', '#ce1126', '#ffffff', 'crest', '#ce1126', ['#ffffff', '#d4af37', '#ffffff']],
+        ['ZAM', 'Zamalek', '#ffffff', '#ce1126', 'hoops', '#ce1126', ['#ffffff', '#ce1126', '#ffffff']],
+        ['EST', 'Espérance Tunis', '#e30613', '#facc15', 'vstripes', '#e30613', ['#facc15', '#ffffff', '#facc15']],
+        ['CRB', 'CR Belouizdad', '#ce1126', '#ffffff', 'crest', '#ce1126', ['#ffffff', '#ce1126', '#ffffff']],
+        ['MCA', 'MC Alger', '#007a3d', '#ce1126', 'half', '#007a3d', ['#ffffff', '#ce1126', '#ffffff']],
+        ['SUN', 'Mamelodi Sundowns', '#facc15', '#007a3d', 'crest', '#facc15', ['#007a3d', '#ffffff', '#007a3d']],
+        ['PIR', 'Orlando Pirates', '#111111', '#ffffff', 'crest', '#111111', ['#ffffff', '#dc2626', '#ffffff']],
+        ['TPM', 'TP Mazembe', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#111111', '#ffffff']]
+      ]},
+      { label: 'Americas & Asia', clubs: [
+        ['MIA', 'Inter Miami', '#f7b5cd', '#111111', 'crest', '#f7b5cd', ['#111111', '#ffffff', '#111111']],
+        ['LAG', 'LA Galaxy', '#00245d', '#ffd200', 'sash', '#00245d', ['#ffd200', '#ffffff', '#ffd200']],
+        ['LAFC', 'LAFC', '#111111', '#c39e6d', 'crest', '#111111', ['#c39e6d', '#ffffff', '#c39e6d']],
+        ['FLA', 'Flamengo', '#c8102e', '#111111', 'hoops', '#c8102e', ['#ffffff', '#111111', '#ffffff']],
+        ['PAL', 'Palmeiras', '#006437', '#ffffff', 'crest', '#006437', ['#ffffff', '#006437', '#ffffff']],
+        ['SAO', 'São Paulo', '#ffffff', '#e30613', 'hoops', '#e30613', ['#ffffff', '#111111', '#ffffff']],
+        ['COR', 'Corinthians', '#ffffff', '#111111', 'half', '#111111', ['#ffffff', '#111111', '#ffffff']],
+        ['SAN', 'Santos', '#ffffff', '#111111', 'crest', '#111111', ['#ffffff', '#d4af37', '#ffffff']],
+        ['BOT', 'Botafogo', '#111111', '#ffffff', 'vstripes', '#111111', ['#ffffff', '#111111', '#ffffff']],
+        ['RIV', 'River Plate', '#ffffff', '#d52b1e', 'sash', '#d52b1e', ['#ffffff', '#d52b1e', '#ffffff']],
+        ['BOC', 'Boca Juniors', '#003882', '#f2b705', 'hoops', '#003882', ['#f2b705', '#ffffff', '#f2b705']],
+        ['AME', 'Club América', '#f5e15b', '#002b5c', 'crest', '#002b5c', ['#f5e15b', '#ffffff', '#f5e15b']],
+        ['MTY', 'Monterrey', '#0b2240', '#ffffff', 'vstripes', '#0b2240', ['#ffffff', '#0b2240', '#ffffff']],
+        ['TIG', 'Tigres UANL', '#f7b512', '#003da5', 'crest', '#f7b512', ['#003da5', '#ffffff', '#003da5']],
+        ['VIS', 'Vissel Kobe', '#800020', '#ffffff', 'crest', '#800020', ['#ffffff', '#800020', '#ffffff']],
+        ['ULS', 'Ulsan HD', '#00388c', '#facc15', 'crest', '#00388c', ['#facc15', '#ffffff', '#facc15']]
+      ]},
+      { label: 'Custom', clubs: [
+        ['CUSTOM', 'Custom Club (Any Team)...', '#1e293b', '#38bdf8', 'crest', '#1e293b', ['#ffffff', '#38bdf8', '#ffffff']]
+      ]}
     ];
+    const CLUBS = CLUB_GROUPS.flatMap(g => g.clubs);
 
     const CLUB_MAP = Object.fromEntries(CLUBS.map(c => [c[0], {
       presetId: c[0], code: c[0] === 'CUSTOM' ? 'CLB' : c[0], name: c[1],
@@ -1534,33 +1841,16 @@
     }]));
 
     function renderFlagSvg(nation) {
-      const c = nation.colors;
-      switch (nation.layout) {
-        case 'custom_bra':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#009c3b"/><polygon points="84,12 140,38 84,64 28,38" fill="#ffdf00"/><circle cx="84" cy="38" r="16.5" fill="#002776"/><path d="M 67.5,35.5 Q 84,31 100.5,40.5 L 100,43.2 Q 84,34 67.8,38.2 Z" fill="#ffffff"/></svg>`;
-        case 'custom_mar':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#c1272d"/><polygon points="84,21 88.2,33.8 101.6,33.8 90.8,41.6 94.9,54.4 84,46.6 73.1,54.4 77.2,41.6 66.4,33.8 79.8,33.8" fill="none" stroke="#006233" stroke-width="3.2" stroke-linejoin="round"/></svg>`;
-        case 'custom_arg':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="25.4" y="0" fill="#74acdf"/><rect width="168" height="25.4" y="25.3" fill="#ffffff"/><rect width="168" height="25.4" y="50.6" fill="#74acdf"/><circle cx="84" cy="38" r="9" fill="#f6b40e"/></svg>`;
-        case 'custom_esp':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="19" y="0" fill="#aa151b"/><rect width="168" height="38" y="19" fill="#f1bf00"/><rect width="168" height="19" y="57" fill="#aa151b"/></svg>`;
-        case 'custom_por':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="67" height="76" x="0" fill="#006600"/><rect width="101" height="76" x="67" fill="#ff0000"/><circle cx="67" cy="38" r="14" fill="#ffff00"/></svg>`;
-        case 'custom_usa':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#ffffff"/><rect width="168" height="11" y="0" fill="#b22234"/><rect width="168" height="11" y="22" fill="#b22234"/><rect width="168" height="11" y="44" fill="#b22234"/><rect width="168" height="11" y="65" fill="#b22234"/><rect width="74" height="44" fill="#3c3b6e"/></svg>`;
-        case 'h3':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="25.5" y="0" fill="${c[0]}"/><rect width="168" height="25.5" y="25.3" fill="${c[1]}"/><rect width="168" height="25.5" y="50.5" fill="${c[2]}"/></svg>`;
-        case 'v3':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="56" height="76" x="0" fill="${c[0]}"/><rect width="56" height="76" x="56" fill="${c[1]}"/><rect width="56" height="76" x="112" fill="${c[2]}"/></svg>`;
-        case 'v2':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="84" height="76" x="0" fill="${c[0]}"/><rect width="84" height="76" x="84" fill="${c[1]}"/></svg>`;
-        case 'cross':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="${c[0]}"/><rect width="168" height="16" y="30" fill="${c[1]}"/><rect width="16" height="76" x="54" fill="${c[1]}"/></svg>`;
-        case 'circle':
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="${c[0]}"/><circle cx="84" cy="38" r="18" fill="${c[1]}"/></svg>`;
-        default:
-          return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#334155"/></svg>`;
+      const iso = (nation.iso2 || '').toLowerCase();
+      if (iso === 'np') {
+        return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="76" fill="#003893"/><g transform="translate(52, 6)"><polygon points="0,0 56,30 16,30 58,64 0,64" fill="#dc143c" stroke="#002366" stroke-width="3.5" stroke-linejoin="round"/><path d="M 11,22 A 7,7 0 0,0 23,22 A 5.5,5.5 0 0,1 11,22 Z" fill="#ffffff"/><circle cx="17" cy="49" r="6.5" fill="#ffffff"/></g></svg>`;
       }
+      const bg = nation.bannerBg || '#334155';
+      const c1 = (nation.textColors && nation.textColors[0]) || '#ffffff';
+      const c2 = (nation.textColors && nation.textColors[1]) || '#ffffff';
+      const fallbackSvg = `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none"><rect width="168" height="26" y="0" fill="${bg}"/><rect width="168" height="25" y="25" fill="${c1}"/><rect width="168" height="26" y="50" fill="${c2}"/><circle cx="84" cy="38" r="16" fill="${bg}" stroke="#ffffff" stroke-width="2"/><text x="84" y="43" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="13" fill="#ffffff">${nation.code}</text></svg>`;
+      if (!iso) return fallbackSvg;
+      return `${fallbackSvg}<img class="flag-svg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" src="https://flagcdn.com/w320/${iso}.png" alt="${nation.name}" onerror="this.remove()" />`;
     }
 
     function getContrastText(hex) {
@@ -1589,15 +1879,16 @@
         bgSvg = `<defs><linearGradient id="cg_${side}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="168" height="76" fill="url(#cg_${side})"/>`;
       }
 
-      if (club.logoDataUrl) {
-        return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none">${bgSvg}</svg><img class="club-logo-img" src="${club.logoDataUrl}" alt="${club.code} logo" />`;
-      }
-
       const cx = side === 'home' ? 68 : 100;
       const textCol = getContrastText(c1);
       const codeTxt = (club.code || 'CLB').slice(0, 4).toUpperCase();
-      const shield = `<g transform="translate(${cx}, 38)"><path d="M -22,-22 L 22,-22 L 22,2 C 22,16 0,24 0,24 C 0,24 -22,16 -22,2 Z" fill="${c1}" stroke="${c2}" stroke-width="3.2"/><text x="0" y="5" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="${codeTxt.length > 3 ? 11 : 13}" fill="${textCol}">${codeTxt}</text></g>`;
-      return `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none">${bgSvg}${shield}</svg>`;
+      const shield = `<g class="club-shield-g" transform="translate(${cx}, 38)"><path d="M -22,-22 L 22,-22 L 22,2 C 22,16 0,24 0,24 C 0,24 -22,16 -22,2 Z" fill="${c1}" stroke="${c2}" stroke-width="3.2"/><text x="0" y="5" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="${codeTxt.length > 3 ? 11 : 13}" fill="${textCol}">${codeTxt}</text></g>`;
+      const svgFallback = `<svg class="flag-svg" viewBox="0 0 168 76" preserveAspectRatio="none">${bgSvg}${shield}</svg>`;
+
+      if (club.logoDataUrl) {
+        return `${svgFallback}<img class="club-logo-img" referrerpolicy="no-referrer" src="${club.logoDataUrl}" alt="${club.code} logo" onload="this.previousElementSibling.querySelector('.club-shield-g')?.setAttribute('opacity','0')" onerror="this.remove()" />`;
+      }
+      return svgFallback;
     }
 
     const state = {
@@ -1666,17 +1957,25 @@
 
     const selectHomeClub = document.getElementById('selectHomeClub');
     const selectAwayClub = document.getElementById('selectAwayClub');
-    CLUBS.forEach(([id, name]) => {
-      const label = id === 'CUSTOM' ? `✏️ ${name}` : `🛡️ ${id} — ${name}`;
-      const c1 = document.createElement('option');
-      c1.value = id;
-      c1.textContent = label;
-      selectHomeClub.appendChild(c1);
+    CLUB_GROUPS.forEach((group) => {
+      const og1 = document.createElement('optgroup');
+      og1.label = group.label;
+      const og2 = document.createElement('optgroup');
+      og2.label = group.label;
+      group.clubs.forEach(([id, name]) => {
+        const label = id === 'CUSTOM' ? `✏️ ${name}` : `🛡️ ${id} — ${name}`;
+        const c1 = document.createElement('option');
+        c1.value = id;
+        c1.textContent = label;
+        og1.appendChild(c1);
 
-      const c2 = document.createElement('option');
-      c2.value = id;
-      c2.textContent = label;
-      selectAwayClub.appendChild(c2);
+        const c2 = document.createElement('option');
+        c2.value = id;
+        c2.textContent = label;
+        og2.appendChild(c2);
+      });
+      selectHomeClub.appendChild(og1);
+      selectAwayClub.appendChild(og2);
     });
 
     function pad2(n) {
@@ -2192,10 +2491,306 @@
     document.getElementById('btnTriggerVar').addEventListener('click', triggerVar);
 
     document.getElementById('btnModeNations').addEventListener('click', () => { state.teamMode = 'nations'; render(); });
-    document.getElementById('btnModeClubs').addEventListener('click', () => { state.teamMode = 'clubs'; render(); });
+    document.getElementById('btnModeClubs').addEventListener('click', () => {
+      getLogoRepoEntries();
+      state.teamMode = 'clubs';
+      if (!state.homeClub.logoDataUrl && CLUB_MAP[state.homeClub.presetId]) {
+        lookupClubBadge(CLUB_MAP[state.homeClub.presetId].name, 'home');
+      }
+      if (!state.awayClub.logoDataUrl && CLUB_MAP[state.awayClub.presetId]) {
+        lookupClubBadge(CLUB_MAP[state.awayClub.presetId].name, 'away');
+      }
+      render();
+    });
 
     selectHome.addEventListener('change', (e) => { state.homeCode = e.target.value; render(); });
     selectAway.addEventListener('change', (e) => { state.awayCode = e.target.value; render(); });
+
+    const VERIFIED_CLUB_LOGOS = {
+      'RMA': 'https://media.api-sports.io/football/teams/541.png',
+      'BAR': 'https://media.api-sports.io/football/teams/529.png',
+      'ATM': 'https://media.api-sports.io/football/teams/530.png',
+      'BET': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/XDClkrMKtkm3UTP2YKN6oQ_500x500.png',
+      'GIR': 'https://a.espncdn.com/i/teamlogos/soccer/500/9812.png',
+      'RSO': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/w8tb1aeBfVZIj9tZXf7eZg_500x500.png',
+      'SEV': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/hCTs5EX3WjCMC5Jl3QE4Rw_500x500.png',
+      'ESP': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/TKitIqelDyN6M-kYt4Uc0g_500x500.png',
+      'CEL': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/wpdhixHP_sloegfP0UlwAw_500x500.png',
+      'OSA': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/pk-hNCNpGM_JDoHHvLVF-Q_500x500.png',
+      'ARS': 'https://media.api-sports.io/football/teams/42.png',
+      'AVL': 'https://media.api-sports.io/football/teams/66.png',
+      'BHA': 'https://media.api-sports.io/football/teams/51.png',
+      'BOU': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/IcOt-hrK04B-RlRwI3R0yA_500x500.png',
+      'BRE': 'https://media.api-sports.io/football/teams/55.png',
+      'CHE': 'https://media.api-sports.io/football/teams/49.png',
+      'CRY': 'https://media.api-sports.io/football/teams/52.png',
+      'EVE': 'https://media.api-sports.io/football/teams/45.png',
+      'FUL': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Gh7_5p3n364p4vxeM8FhNg_500x500.png',
+      'IPS': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/56vquJBk5U16Dng7txLXCw_500x500.png',
+      'LIV': 'https://media.api-sports.io/football/teams/40.png',
+      'MCI': 'https://media.api-sports.io/football/teams/50.png',
+      'MUN': 'https://media.api-sports.io/football/teams/33.png',
+      'NFO': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Zr6FbE-8pDH7UBpWCO8U9A_500x500.png',
+      'BAY': 'https://media.api-sports.io/football/teams/157.png',
+      'LEV': 'https://media.api-sports.io/football/teams/168.png',
+      'BVB': 'https://media.api-sports.io/football/teams/165.png',
+      'BMG': 'https://media.api-sports.io/football/teams/163.png',
+      'PSG': 'https://media.api-sports.io/football/teams/85.png',
+      'INT': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/l2-icwsMhIvsbRw8AwC1yg_500x500.png',
+      'MIL': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/0E1JciuKLW0EbG48I5cFRQ_500x500.png',
+      'JUV': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Y5vu3UZBApWMe4i66MimpA_500x500.png',
+      'ATA': 'https://ssl.gstatic.com/onebox/media/sports/logos/aRlyKnUTdE3GoCZaofdwvg_500x500.png',
+      'FIO': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/h-HS2cEVCwMJZFSlwYeWmA_500x500.png',
+      'UDI': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/92Aw_iasBENKmzvdpbTpHQ_500x500.png',
+      'SLB': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/nFwABZ-4n_A3BGXT9A7Adg_500x500.png',
+      'SHK': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/3rx1dndeeE1gb97w6et-GA_500x500.png',
+      'WAC': 'https://media.api-sports.io/football/teams/968.png',
+      'RCA': 'https://thumb.wikimedia.org/wikipedia/en/thumb/b/bd/Raja_CA_logo.png/250px-Raja_CA_logo.png',
+      'GAL': 'https://media.api-sports.io/football/teams/645.png',
+      'FLA': 'https://media.api-sports.io/football/teams/127.png',
+      'FCP': 'https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/FC%20Porto.png',
+      'FAR': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/46IyqkwqaCmBQ_g9-awcTQ_500x500.png',
+      'ASC': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/JdNbaaw7JlDHvPHZaX2V2A_500x500.png',
+      'HIL': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/44LCSbthsfHKW9YOATA18A_500x500.png',
+      'NAS': 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Pb3KllpKi3APWoIeHOrQyw_500x500.png'
+    };
+
+    const CLUB_SEARCH_ALIASES = {
+      'RCA': ['raja casablanca', 'raja club athletic', 'raja'],
+      'WAC': ['wydad casablanca', 'wydad ac', 'wydad'],
+      'FAR': ['as far', 'far rabat', 'as far rabat'],
+      'RSB': ['rs berkane', 'renaissance berkane', 'berkane'],
+      'FUS': ['fus rabat', 'fath union sport'],
+      'MAS': ['maghreb fes', 'mas fes', 'maghreb de fes'],
+      'OCS': ['olympique safi', 'olympic safi'],
+      'IRT': ['ittihad tanger', 'ir tanger'],
+      'HUSA': ['hassania agadir', 'hassania union sport agadir'],
+      'KAC': ['kawkab marrakech', 'kac marrakech', 'kacm'],
+      'MAT': ['moghreb tetouan', 'ma tetouan', 'moghreb atletico tetouan'],
+      'DHJ': ['difaa el jadidi', 'difaa hassani el jadidi'],
+      'CODM': ['codm meknes', 'cod meknes'],
+      'SCCM': ['chabab mohammedia', 'sc chabab mohammedia'],
+      'ASC': ['al ahly', 'al ahly cairo', 'al ahly sc'],
+      'ZAM': ['zamalek', 'zamalek sc'],
+      'EST': ['esperance tunis', 'esperance sportive de tunis'],
+      'CRB': ['cr belouizdad'],
+      'MCA': ['mc alger'],
+      'SUN': ['mamelodi sundowns'],
+      'PIR': ['orlando pirates'],
+      'TPM': ['tp mazembe'],
+      'HIL': ['al hilal', 'al hilal sfc'],
+      'NAS': ['al nassr', 'al nassr fc'],
+      'ITT': ['al ittihad', 'ittihad club'],
+      'AHL': ['al ahli', 'al ahli jeddah', 'al ahli saudi'],
+      'SHB': ['al shabab', 'al shabab fc'],
+      'QAD': ['al qadsiah', 'al qadisiyah'],
+      'KHO': ['al kholood'],
+      'PSG': ['paris saint germain', 'paris sg'],
+      'OM': ['olympique marseille', 'olympique de marseille', 'marseille'],
+      'ASM': ['as monaco', 'monaco'],
+      'OL': ['olympique lyonnais', 'lyon'],
+      'LOSC': ['losc lille', 'lille'],
+      'OGCN': ['ogc nice', 'nice'],
+      'RCL': ['rc lens', 'lens'],
+      'SRFC': ['stade rennais', 'rennes'],
+      'SB29': ['stade brestois', 'brest'],
+      'ASSE': ['saint etienne', 'as saint etienne'],
+      'BMG': ['borussia monchengladbach', 'monchengladbach'],
+      'BVB': ['borussia dortmund', 'dortmund'],
+      'S04': ['schalke 04', 'fc schalke 04'],
+      'RBS': ['red bull salzburg', 'rb salzburg', 'salzburg'],
+      'DZG': ['dinamo zagreb', 'gnk dinamo zagreb'],
+      'ATH': ['athletic bilbao', 'athletic club'],
+      'MLL': ['mallorca', 'rcd mallorca'],
+      'ESP': ['espanyol', 'rcd espanyol'],
+      'ALA': ['alaves', 'deportivo alaves'],
+      'LPA': ['las palmas', 'ud las palmas'],
+      'VLL': ['valladolid', 'real valladolid'],
+      'ROM': ['as roma', 'roma'],
+      'COM': ['como 1907', 'como'],
+      'WOL': ['wolverhampton wanderers', 'wolves', 'wolverhampton'],
+      'NEW': ['newcastle united', 'newcastle'],
+      'TOT': ['tottenham hotspur', 'tottenham'],
+      'WHU': ['west ham united', 'west ham'],
+      'LEI': ['leicester city', 'leicester'],
+      'SOU': ['southampton'],
+      'AJA': ['ajax amsterdam', 'afc ajax', 'ajax'],
+      'PSV': ['psv eindhoven', 'psv'],
+      'FEN': ['fenerbahce'],
+      'BJK': ['besiktas'],
+      'AME': ['club america', 'america'],
+      'TIG': ['tigres uanl', 'tigres'],
+      'SAO': ['sao paulo', 'sao paulo fc'],
+      'ULS': ['ulsan hd', 'ulsan hyundai']
+    };
+
+    const clubBadgeCache = {};
+    let logoRepoIndexPromise = null;
+
+    function normLogoText(s) {
+      return (s || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function stripClubStopWords(s) {
+      return normLogoText(s)
+        .replace(/\b(fc|cf|sc|ac|as|rc|cd|ud|sd|ss|ssc|afc|bfc|sfc|ogc|vfl|vfb|rb|gnk|sk|fk|nk|bsc|tsv|sv|us|club|football|soccer|de|la|el|al|the)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    async function getLogoRepoEntries() {
+      if (!logoRepoIndexPromise) {
+        logoRepoIndexPromise = (async () => {
+          const entries = [];
+          const sources = [
+            {
+              api: 'https://data.jsdelivr.com/v1/packages/gh/Leo4815162342/football-logos@main?structure=flat',
+              cdn: 'https://cdn.jsdelivr.net/gh/Leo4815162342/football-logos@main'
+            },
+            {
+              api: 'https://data.jsdelivr.com/v1/packages/gh/luukhopman/football-logos@master?structure=flat',
+              cdn: 'https://cdn.jsdelivr.net/gh/luukhopman/football-logos@master'
+            }
+          ];
+          await Promise.all(sources.map(async (src) => {
+            let loaded = false;
+            try {
+              const res = await fetch(src.api);
+              if (res.ok) {
+                const data = await res.json();
+                const files = Array.isArray(data && data.files) ? data.files : [];
+                for (const f of files) {
+                  const p = f && f.name;
+                  if (!p || !/^\/logos\//i.test(p) || !/\.(png|svg|webp)$/i.test(p)) continue;
+                  const base = p.split('/').pop().replace(/\.(png|svg|webp)$/i, '');
+                  entries.push({
+                    url: src.cdn + encodeURI(p),
+                    norm: normLogoText(base),
+                    core: stripClubStopWords(base),
+                    isPng: /\.png$/i.test(p),
+                    hasRes: /\b(256|512|128)\b/.test(p) ? 1 : 0
+                  });
+                  loaded = true;
+                }
+              }
+            } catch (e) {}
+            if (!loaded) {
+              const ghRepo = src.cdn.includes('luukhopman') ? 'luukhopman/football-logos/git/trees/master?recursive=1' : 'Leo4815162342/football-logos/git/trees/main?recursive=1';
+              const rawBase = src.cdn.includes('luukhopman') ? 'https://raw.githubusercontent.com/luukhopman/football-logos/master/' : 'https://raw.githubusercontent.com/Leo4815162342/football-logos/main/';
+              try {
+                const res = await fetch('https://api.github.com/repos/' + ghRepo);
+                if (res.ok) {
+                  const data = await res.json();
+                  const tree = Array.isArray(data && data.tree) ? data.tree : [];
+                  for (const item of tree) {
+                    const p = item && item.path;
+                    if (!p || !/^logos\//i.test(p) || !/\.(png|svg|webp)$/i.test(p)) continue;
+                    const base = p.split('/').pop().replace(/\.(png|svg|webp)$/i, '');
+                    entries.push({
+                      url: rawBase + encodeURI(p),
+                      norm: normLogoText(base),
+                      core: stripClubStopWords(base),
+                      isPng: /\.png$/i.test(p),
+                      hasRes: /\b(256|512|128)\b/.test(p) ? 1 : 0
+                    });
+                  }
+                }
+              } catch (e) {}
+            }
+          }));
+          return entries;
+        })();
+      }
+      return logoRepoIndexPromise;
+    }
+
+    async function fetchCdnClubLogo(name, presetId) {
+      const entries = await getLogoRepoEntries();
+      if (!entries.length) return '';
+
+      const candidates = [name];
+      if (presetId && CLUB_SEARCH_ALIASES[presetId]) {
+        candidates.push(...CLUB_SEARCH_ALIASES[presetId]);
+      }
+
+      let best = null;
+      let bestScore = 0;
+
+      for (const rawQ of candidates) {
+        const qNorm = normLogoText(rawQ);
+        const qCore = stripClubStopWords(rawQ) || qNorm;
+        const qTokens = qCore.split(' ').filter(t => t.length >= 2);
+        if (!qNorm) continue;
+
+        for (const item of entries) {
+          let score = 0;
+          if (item.norm === qNorm) score = 100;
+          else if (item.core && item.core === qCore) score = 92;
+          else if (item.norm.includes(qNorm) || qNorm.includes(item.norm)) score = 78;
+          else if (item.core && qCore.length >= 4 && (item.core.includes(qCore) || qCore.includes(item.core))) score = 70;
+          else if (qTokens.length >= 2) {
+            const itemTokens = new Set((item.core || item.norm).split(' '));
+            const hits = qTokens.filter(t => itemTokens.has(t)).length;
+            if (hits === qTokens.length) score = 84;
+            else if (hits >= Math.ceil(qTokens.length * 0.7)) score = 55 + hits * 4;
+          }
+          if (score > 0) {
+            score += (item.isPng ? 2 : 0) + item.hasRes;
+            if (score > bestScore) {
+              bestScore = score;
+              best = item;
+            }
+          }
+        }
+        if (bestScore >= 92) break;
+      }
+
+      return best && bestScore >= 65 ? best.url : '';
+    }
+
+    async function lookupClubBadge(query, side) {
+      const club = side === 'home' ? state.homeClub : state.awayClub;
+      if (VERIFIED_CLUB_LOGOS[club.presetId]) {
+        club.logoDataUrl = VERIFIED_CLUB_LOGOS[club.presetId];
+        render();
+        pushSyncState();
+        return;
+      }
+
+      const q = (query || '').trim();
+      if (!q) return;
+      const cacheKey = `${club.presetId}:${q.toLowerCase()}`;
+      let badgeUrl = clubBadgeCache[cacheKey];
+
+      if (badgeUrl === undefined) {
+        badgeUrl = await fetchCdnClubLogo(q, club.presetId);
+        if (!badgeUrl) {
+          const tsdbQueries = [q, ...(CLUB_SEARCH_ALIASES[club.presetId] || [])].slice(0, 2);
+          for (const tq of tsdbQueries) {
+            try {
+              const res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(tq)}`);
+              const data = await res.json();
+              const list = Array.isArray(data && data.teams) ? data.teams : [];
+              const team = list.find(t => (t.strSport || '').toLowerCase() === 'soccer') || list[0] || null;
+              if (team) {
+                badgeUrl = team.strBadge || team.strTeamBadge || team.strLogo || '';
+                if (badgeUrl) break;
+              }
+            } catch (err) {}
+          }
+        }
+        clubBadgeCache[cacheKey] = badgeUrl;
+      }
+
+      if (!badgeUrl) return;
+      club.logoDataUrl = badgeUrl;
+      render();
+      pushSyncState();
+    }
 
     function bindClubControls(side) {
       const cap = side === 'home' ? 'Home' : 'Away';
@@ -2206,11 +2801,13 @@
         const p = CLUB_MAP[id];
         const club = getClub();
         club.presetId = id;
+        club.logoDataUrl = '';
         if (p && id !== 'CUSTOM') {
           club.code = p.code;
           club.color1 = p.color1;
           club.color2 = p.color2;
           club.pattern = p.pattern;
+          lookupClubBadge(p.name, side);
         }
         state.teamMode = 'clubs';
         render();
@@ -2239,21 +2836,168 @@
         club.pattern = e.target.value;
         render();
       });
-      document.getElementById(`${side}ClubLogoInput`).addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+      function toHexColor(r, g, b) {
+        return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+      }
+
+      function detectLogoColorsAndForm(img) {
+        const size = 72;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.clearRect(0, 0, size, size);
+        const scale = Math.min(size / (img.naturalWidth || img.width || size), size / (img.naturalHeight || img.height || size));
+        const w = (img.naturalWidth || img.width || size) * scale;
+        const h = (img.naturalHeight || img.height || size) * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        const data = ctx.getImageData(0, 0, size, size).data;
+
+        const buckets = new Map();
+        const grid = Array.from({ length: size }, () => new Array(size).fill(-1));
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const a = data[idx + 3];
+            if (a < 90) continue;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const qr = r >> 4, qg = g >> 4, qb = b >> 4;
+            const key = (qr << 8) | (qg << 4) | qb;
+            grid[y][x] = key;
+            let entry = buckets.get(key);
+            if (!entry) {
+              entry = { r: 0, g: 0, b: 0, count: 0, satSum: 0, lumSum: 0 };
+              buckets.set(key, entry);
+            }
+            entry.r += r; entry.g += g; entry.b += b;
+            entry.count++;
+            entry.satSum += sat;
+            entry.lumSum += lum;
+          }
+        }
+
+        const palette = Array.from(buckets.values()).map(e => {
+          const r = e.r / e.count, g = e.g / e.count, b = e.b / e.count;
+          const avgSat = e.satSum / e.count;
+          const avgLum = e.lumSum / e.count;
+          const isExtremeWhite = avgLum > 0.92 && avgSat < 0.12;
+          const weight = e.count * (1 + avgSat * 2.4) * (isExtremeWhite ? 0.38 : 1);
+          return { r, g, b, hex: toHexColor(r, g, b), count: e.count, sat: avgSat, lum: avgLum, weight };
+        }).sort((a, b) => b.weight - a.weight);
+
+        const primary = palette[0] || { r: 30, g: 41, b: 59, hex: '#1e293b', lum: 0.2 };
+        let secondary = palette.find(c => {
+          const dist = Math.hypot(c.r - primary.r, c.g - primary.g, c.b - primary.b);
+          return dist >= 85 && c.count >= Math.max(8, primary.count * 0.08);
+        });
+        if (!secondary) {
+          secondary = { hex: primary.lum > 0.55 ? '#111827' : '#ffffff' };
+        }
+
+        // Detect kit form (pattern) from horizontal vs vertical vs diagonal color transitions
+        let hChanges = 0, vChanges = 0;
+        let leftSum = 0, rightSum = 0, leftCnt = 0, rightCnt = 0;
+        let diag1 = 0, diag2 = 0, d1Cnt = 0, d2Cnt = 0;
+        for (let y = 12; y < size - 12; y++) {
+          for (let x = 12; x < size - 12; x++) {
+            const cur = grid[y][x];
+            if (cur === -1) continue;
+            if (grid[y][x + 1] !== -1 && grid[y][x + 1] !== cur) hChanges++;
+            if (grid[y + 1][x] !== -1 && grid[y + 1][x] !== cur) vChanges++;
+            const lum = (0.299 * data[(y * size + x) * 4] + 0.587 * data[(y * size + x) * 4 + 1] + 0.114 * data[(y * size + x) * 4 + 2]);
+            if (x < size / 2) { leftSum += lum; leftCnt++; } else { rightSum += lum; rightCnt++; }
+            if (x + y < size) { diag1 += lum; d1Cnt++; } else { diag2 += lum; d2Cnt++; }
+          }
+        }
+        const lrDiff = (leftCnt && rightCnt) ? Math.abs(leftSum / leftCnt - rightSum / rightCnt) : 0;
+        const diagDiff = (d1Cnt && d2Cnt) ? Math.abs(diag1 / d1Cnt - diag2 / d2Cnt) : 0;
+        let pattern = 'crest';
+        if (hChanges > vChanges * 1.35 && hChanges > 85) pattern = 'vstripes';
+        else if (vChanges > hChanges * 1.35 && vChanges > 85) pattern = 'hoops';
+        else if (lrDiff > 28 && lrDiff > diagDiff * 1.2) pattern = 'half';
+        else if (diagDiff > 30) pattern = 'sash';
+
+        // Export crisp compressed 180x180 PNG for reliable OBS & Firebase sync
+        const out = document.createElement('canvas');
+        out.width = 180;
+        out.height = 180;
+        const octx = out.getContext('2d');
+        const oScale = Math.min(180 / (img.naturalWidth || img.width || 180), 180 / (img.naturalHeight || img.height || 180));
+        const ow = (img.naturalWidth || img.width || 180) * oScale;
+        const oh = (img.naturalHeight || img.height || 180) * oScale;
+        octx.drawImage(img, (180 - ow) / 2, (180 - oh) / 2, ow, oh);
+        return { color1: primary.hex, color2: secondary.hex, pattern, dataUrl: out.toDataURL('image/png') };
+      }
+
+      function processUploadedClubFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
-          getClub().logoDataUrl = String(ev.target.result || '');
-          state.teamMode = 'clubs';
-          render();
-          pushSyncState();
+          const rawUrl = String(ev.target.result || '');
+          const img = new Image();
+          img.onload = () => {
+            const club = getClub();
+            try {
+              const detected = detectLogoColorsAndForm(img);
+              club.color1 = detected.color1;
+              club.color2 = detected.color2;
+              club.pattern = detected.pattern;
+              club.logoDataUrl = detected.dataUrl || rawUrl;
+              const statusEl = document.getElementById(`${side}ClubAutoStatus`);
+              if (statusEl) {
+                const labels = { crest: 'Crest Shield', vstripes: 'Vertical Stripes', half: 'Half & Half', hoops: 'Hoops', sash: 'Diagonal Sash' };
+                statusEl.textContent = `✨ Detected ${detected.color1} / ${detected.color2} • ${labels[detected.pattern] || detected.pattern}`;
+                statusEl.classList.remove('hidden');
+              }
+            } catch (err) {
+              club.logoDataUrl = rawUrl;
+            }
+            const baseName = (file.name || '').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            if (club.presetId === 'CUSTOM' && baseName.length >= 2) {
+              club.code = baseName.slice(0, 3);
+            }
+            state.teamMode = 'clubs';
+            render();
+            pushSyncState();
+          };
+          img.src = rawUrl;
         };
         reader.readAsDataURL(file);
+      }
+
+      document.getElementById(`${side}ClubLogoInput`).addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        processUploadedClubFile(file);
       });
+
+      const dropZone = document.getElementById(`${side}ClubDropZone`);
+      if (dropZone) {
+        ['dragenter', 'dragover'].forEach(evt => {
+          dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-[#f97316]', 'bg-[#322b47]');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-[#f97316]', 'bg-[#322b47]');
+          });
+        });
+        dropZone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          processUploadedClubFile(file);
+        });
+      }
+
       document.getElementById(`${side}ClubLogoClear`).addEventListener('click', () => {
         getClub().logoDataUrl = '';
         document.getElementById(`${side}ClubLogoInput`).value = '';
+        const statusEl = document.getElementById(`${side}ClubAutoStatus`);
+        if (statusEl) statusEl.classList.add('hidden');
         render();
       });
     }
