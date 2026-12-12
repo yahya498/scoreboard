@@ -1630,6 +1630,8 @@
       minutes: 45,
       seconds: 0,
       clockRunning: false,
+      clockBaseSec: 45 * 60,
+      clockStartTs: 0,
       period: '2nd Half',
       timeDisplayMode: 'Clock',
       stoppageActive: false,
@@ -1715,6 +1717,47 @@
       return { isClub: false, ...nation };
     }
 
+    let lastHomeFlagSig = '';
+    let lastAwayFlagSig = '';
+    let lastHomeBannerSig = '';
+    let lastAwayBannerSig = '';
+
+    function getTeamRenderSig(cfg) {
+      if (!cfg.isClub) return `N:${cfg.code}`;
+      const c = cfg.club;
+      return `C:${c.code}:${c.color1}:${c.color2}:${c.pattern}:${c.logoDataUrl ? c.logoDataUrl.length + ':' + c.logoDataUrl.slice(-16) : ''}`;
+    }
+
+    function renderClockDisplayOnly() {
+      const clockRow = document.getElementById('clockRow');
+      const mClock = document.getElementById('matchClockEl');
+      const eClock = document.getElementById('extraClockEl');
+      if (state.timeDisplayMode === 'Hidden') {
+        clockRow.classList.add('is-off');
+      } else if (state.timeDisplayMode === 'Period Names') {
+        clockRow.classList.remove('is-off');
+        if (mClock.textContent !== state.period) mClock.textContent = state.period;
+        if (eClock.textContent !== '') eClock.textContent = '';
+      } else {
+        clockRow.classList.remove('is-off');
+        const total = state.minutes * 60 + state.seconds;
+        if (total <= 90 * 60) {
+          const txt = `${pad2(state.minutes)}:${pad2(state.seconds)}`;
+          if (mClock.textContent !== txt) mClock.textContent = txt;
+          if (eClock.textContent !== '') eClock.textContent = '';
+        } else {
+          if (mClock.textContent !== '90:00') mClock.textContent = '90:00';
+          const ex = total - 90 * 60;
+          const exTxt = `+${Math.floor(ex / 60)}:${pad2(ex % 60)}`;
+          if (eClock.textContent !== exTxt) eClock.textContent = exTxt;
+        }
+      }
+      const minEl = document.getElementById('minInput');
+      const secEl = document.getElementById('secInput');
+      if (minEl && document.activeElement !== minEl && Number(minEl.value) !== state.minutes) minEl.value = state.minutes;
+      if (secEl && document.activeElement !== secEl && Number(secEl.value) !== state.seconds) secEl.value = state.seconds;
+    }
+
     function render() {
       const home = getActiveSideConfig('home');
       const away = getActiveSideConfig('away');
@@ -1725,10 +1768,23 @@
       document.getElementById('nationsSetupSection').classList.toggle('hidden', isClubs);
       document.getElementById('clubsSetupSection').classList.toggle('hidden', !isClubs);
 
-      document.getElementById('homeCodeEl').textContent = home.code;
-      document.getElementById('awayCodeEl').textContent = away.code;
-      document.getElementById('homeFlagWrap').innerHTML = (home.isClub ? renderClubWing(home.club, 'home') : renderFlagSvg(home)) + '<div class="flag-gloss"></div>';
-      document.getElementById('awayFlagWrap').innerHTML = (away.isClub ? renderClubWing(away.club, 'away') : renderFlagSvg(away)) + '<div class="flag-gloss"></div>';
+      if (document.getElementById('homeCodeEl').textContent !== home.code) {
+        document.getElementById('homeCodeEl').textContent = home.code;
+      }
+      if (document.getElementById('awayCodeEl').textContent !== away.code) {
+        document.getElementById('awayCodeEl').textContent = away.code;
+      }
+
+      const hSig = getTeamRenderSig(home);
+      if (hSig !== lastHomeFlagSig) {
+        lastHomeFlagSig = hSig;
+        document.getElementById('homeFlagWrap').innerHTML = (home.isClub ? renderClubWing(home.club, 'home') : renderFlagSvg(home)) + '<div class="flag-gloss"></div>';
+      }
+      const aSig = getTeamRenderSig(away);
+      if (aSig !== lastAwayFlagSig) {
+        lastAwayFlagSig = aSig;
+        document.getElementById('awayFlagWrap').innerHTML = (away.isClub ? renderClubWing(away.club, 'away') : renderFlagSvg(away)) + '<div class="flag-gloss"></div>';
+      }
 
       selectHome.value = state.homeCode;
       selectAway.value = state.awayCode;
@@ -1760,21 +1816,29 @@
       if (cardHomeOpt) cardHomeOpt.textContent = `${home.code} (Left)`;
       if (cardAwayOpt) cardAwayOpt.textContent = `${away.code} (Right)`;
 
-      // Goal Banners colors
-      const bannerHome = document.getElementById('goalBannerHome');
-      bannerHome.style.background = `linear-gradient(180deg, ${home.bannerBg} 0%, ${home.bannerBg}dd 55%, #000000cc 100%)`;
-      buildGoalLetters(bannerHome, [
-        ['GO', home.textColors[0]],
-        ['OOOOOOOOOOOO', home.textColors[1]],
-        ['OAL', home.textColors[2]]
-      ]);
+      // Goal Banners colors (only rebuild when team/colors change)
+      const hBanSig = `${home.bannerBg}:${home.textColors.join(',')}`;
+      if (hBanSig !== lastHomeBannerSig) {
+        lastHomeBannerSig = hBanSig;
+        const bannerHome = document.getElementById('goalBannerHome');
+        bannerHome.style.background = `linear-gradient(180deg, ${home.bannerBg} 0%, ${home.bannerBg}dd 55%, #000000cc 100%)`;
+        buildGoalLetters(bannerHome, [
+          ['GO', home.textColors[0]],
+          ['OOOOOOOOOOOO', home.textColors[1]],
+          ['OAL', home.textColors[2]]
+        ]);
+      }
 
-      const bannerAway = document.getElementById('goalBannerAway');
-      bannerAway.style.background = `linear-gradient(180deg, ${away.bannerBg} 0%, ${away.bannerBg}dd 55%, #000000dd 100%)`;
-      buildGoalLetters(bannerAway, [
-        ['GOOOOOOO', away.textColors[0]],
-        ['OOOOOOOOOAL', away.textColors[1]]
-      ]);
+      const aBanSig = `${away.bannerBg}:${away.textColors.join(',')}`;
+      if (aBanSig !== lastAwayBannerSig) {
+        lastAwayBannerSig = aBanSig;
+        const bannerAway = document.getElementById('goalBannerAway');
+        bannerAway.style.background = `linear-gradient(180deg, ${away.bannerBg} 0%, ${away.bannerBg}dd 55%, #000000dd 100%)`;
+        buildGoalLetters(bannerAway, [
+          ['GOOOOOOO', away.textColors[0]],
+          ['OOOOOOOOOAL', away.textColors[1]]
+        ]);
+      }
 
       // Scores & Red Cards
       document.getElementById('homeScoreEl').textContent = state.homeGoals;
@@ -1801,29 +1865,7 @@
       document.getElementById('awayYellowInput').value = state.awayYellow;
 
       // Clock & Period
-      const clockRow = document.getElementById('clockRow');
-      const mClock = document.getElementById('matchClockEl');
-      const eClock = document.getElementById('extraClockEl');
-      if (state.timeDisplayMode === 'Hidden') {
-        clockRow.classList.add('is-off');
-      } else if (state.timeDisplayMode === 'Period Names') {
-        clockRow.classList.remove('is-off');
-        mClock.textContent = state.period;
-        eClock.textContent = '';
-      } else {
-        clockRow.classList.remove('is-off');
-        const total = state.minutes * 60 + state.seconds;
-        if (total <= 90 * 60) {
-          mClock.textContent = `${pad2(state.minutes)}:${pad2(state.seconds)}`;
-          eClock.textContent = '';
-        } else {
-          mClock.textContent = '90:00';
-          const ex = total - 90 * 60;
-          eClock.textContent = `+${Math.floor(ex / 60)}:${pad2(ex % 60)}`;
-        }
-      }
-      document.getElementById('minInput').value = state.minutes;
-      document.getElementById('secInput').value = state.seconds;
+      renderClockDisplayOnly();
 
       // Stoppage Time
       document.getElementById('stoppageMask').classList.toggle('is-on', state.stoppageActive);
@@ -2064,36 +2106,72 @@
     document.getElementById('awayYellowPlus').addEventListener('click', () => { state.awayYellow += 1; render(); popBadge('awayYellowBadge'); });
     document.getElementById('awayYellowInput').addEventListener('input', (e) => { state.awayYellow = Math.max(0, parseInt(e.target.value || '0', 10)); render(); popBadge('awayYellowBadge'); });
 
-    document.getElementById('minMinusBtn').addEventListener('click', () => { state.minutes = Math.max(0, state.minutes - 1); render(); });
-    document.getElementById('minPlusBtn').addEventListener('click', () => { state.minutes += 1; render(); });
-    document.getElementById('minInput').addEventListener('input', (e) => { state.minutes = Math.max(0, parseInt(e.target.value || '0', 10)); render(); });
-    document.getElementById('secMinusBtn').addEventListener('click', () => { state.seconds = (state.seconds + 59) % 60; render(); });
-    document.getElementById('secPlusBtn').addEventListener('click', () => { state.seconds = (state.seconds + 1) % 60; render(); });
-    document.getElementById('secInput').addEventListener('input', (e) => { state.seconds = Math.max(0, Math.min(59, parseInt(e.target.value || '0', 10))); render(); });
+    function syncClockAnchor() {
+      state.clockBaseSec = state.minutes * 60 + state.seconds;
+      if (state.clockRunning) {
+        state.clockStartTs = Date.now();
+      }
+    }
+
+    function updateClockFromAnchor() {
+      if (!state.clockRunning || !state.clockStartTs) return;
+      const elapsed = Math.max(0, Math.floor((Date.now() - state.clockStartTs) / 1000));
+      const total = state.clockBaseSec + elapsed;
+      const newMin = Math.floor(total / 60);
+      const newSec = total % 60;
+      if (newMin !== state.minutes || newSec !== state.seconds) {
+        state.minutes = newMin;
+        state.seconds = newSec;
+        renderClockDisplayOnly();
+      }
+    }
+
+    function ensureClockTimer() {
+      const btn = document.getElementById('playClockBtn');
+      if (btn) btn.textContent = state.clockRunning ? '⏸ Pause' : '▶ Play';
+      if (state.clockRunning) {
+        if (!clockTimer) {
+          clockTimer = setInterval(updateClockFromAnchor, 250);
+        }
+        updateClockFromAnchor();
+      } else {
+        if (clockTimer) {
+          clearInterval(clockTimer);
+          clockTimer = null;
+        }
+      }
+    }
+
+    document.getElementById('minMinusBtn').addEventListener('click', () => { state.minutes = Math.max(0, state.minutes - 1); syncClockAnchor(); render(); });
+    document.getElementById('minPlusBtn').addEventListener('click', () => { state.minutes += 1; syncClockAnchor(); render(); });
+    document.getElementById('minInput').addEventListener('input', (e) => { state.minutes = Math.max(0, parseInt(e.target.value || '0', 10)); syncClockAnchor(); render(); });
+    document.getElementById('secMinusBtn').addEventListener('click', () => { state.seconds = (state.seconds + 59) % 60; syncClockAnchor(); render(); });
+    document.getElementById('secPlusBtn').addEventListener('click', () => { state.seconds = (state.seconds + 1) % 60; syncClockAnchor(); render(); });
+    document.getElementById('secInput').addEventListener('input', (e) => { state.seconds = Math.max(0, Math.min(59, parseInt(e.target.value || '0', 10))); syncClockAnchor(); render(); });
 
     const playClockBtn = document.getElementById('playClockBtn');
     playClockBtn.addEventListener('click', () => {
       if (state.clockRunning) {
-        clearInterval(clockTimer);
+        updateClockFromAnchor();
         state.clockRunning = false;
-        playClockBtn.textContent = '▶ Play';
+        state.clockBaseSec = state.minutes * 60 + state.seconds;
+        state.clockStartTs = 0;
       } else {
         state.clockRunning = true;
-        playClockBtn.textContent = '⏸ Pause';
-        clockTimer = setInterval(() => {
-          state.seconds += 1;
-          if (state.seconds >= 60) { state.seconds = 0; state.minutes += 1; }
-          render();
-        }, 1000);
+        state.clockBaseSec = state.minutes * 60 + state.seconds;
+        state.clockStartTs = Date.now();
       }
+      ensureClockTimer();
+      render();
     });
 
     document.getElementById('resetClockBtn').addEventListener('click', () => {
-      clearInterval(clockTimer);
       state.clockRunning = false;
-      playClockBtn.textContent = '▶ Play';
       state.minutes = 0;
       state.seconds = 0;
+      state.clockBaseSec = 0;
+      state.clockStartTs = 0;
+      ensureClockTimer();
       render();
     });
 
@@ -2267,6 +2345,7 @@
       if (!packet || !packet.state) return;
       const prevVisible = state.overlayVisible;
       Object.assign(state, packet.state);
+      ensureClockTimer();
       if (prevVisible !== state.overlayVisible) {
         setOverlayVisible(state.overlayVisible, true);
       } else {
